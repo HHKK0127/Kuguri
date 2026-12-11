@@ -6,7 +6,8 @@ rust-version = "1.90"
 description = "kuguri - MCP gateway with quarantine and Code Mode (derived from mcp-proxy)"
 license = "MIT OR Apache-2.0"
 # Upstream project this fork is derived from (see NOTICE).
-repository = "https://github.com/joshrotenberg/mcp-proxy"
+repository = "https://github.com/HHKK0127/Kuguri"
+homepage = "https://github.com/HHKK0127/Kuguri"
 readme = "README.md"
 keywords = ["mcp", "proxy", "tower", "json-rpc", "gateway"]
 categories = ["network-programming", "command-line-utilities"]

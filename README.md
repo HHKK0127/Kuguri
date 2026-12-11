@@ -149,8 +149,8 @@ The config table is still `[proxy]` and the namespace separator is still `/`. Bo
 
 ## Docs
 
-- `~/Closet/kuguri/spec/spec-v0.4.md` — specification
-- `~/Closet/kuguri/spec/safety-v0.6.md` — safety instructions
+- `spec/spec-v0.4.md` — specification
+- `spec/safety-v0.9.md` — safety instructions
 - `docs/` — upstream documentation, largely still accurate
 
 Upstream differences: `git diff upstream/v0.10.1..main`.
@@ -312,8 +312,8 @@ kuguri は**1回だけ**登録し、有効なままにします。個別サー�
 
 ## ドキュメント
 
-- `~/Closet/kuguri/spec/spec-v0.4.md` — 仕様
-- `~/Closet/kuguri/spec/safety-v0.6.md` — 安全指示書
+- `spec/spec-v0.4.md` — 仕様
+- `spec/safety-v0.9.md` — 安全指示書
 - `docs/` — 上流のドキュメント。概ね有効です
 
 上流との差分: `git diff upstream/v0.10.1..main`
