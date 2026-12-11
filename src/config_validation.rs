@@ -293,12 +293,24 @@ pub(crate) fn validate(config: &ProxyConfig) -> Result<()> {
             "backend.forward_auth = true is unsupported; configure a backend-specific bearer_token or headers instead"
         );
         local(&backend.name, &config.proxy.separator, "backend.name")?;
+        // `__` cannot become part of a backend name: with it as the namespace
+        // separator, `a` + `b__c` and `a__b` + `c` both map to `a__b__c`
+        // (spec v0.6 P0-1). The separator itself changes in Phase 1; rejecting
+        // the name now keeps the two failures from looking like one later.
+        let mut rename_hint = backend.name.replace("__", "-");
+        if config
+            .backends
+            .iter()
+            .any(|other| !std::ptr::eq(other, backend) && other.name == rename_hint)
+        {
+            rename_hint.push('2');
+        }
         ensure!(
             !backend.name.contains("__"),
             "backend.name '{}' must not contain '__': with the '__' namespace separator, \
              'a' + 'b__c' and 'a__b' + 'c' would both map to 'a__b__c'. Rename it to '{}'.",
             backend.name,
-            backend.name.replace("__", "-")
+            rename_hint
         );
         ensure!(
             backend.name != "proxy",

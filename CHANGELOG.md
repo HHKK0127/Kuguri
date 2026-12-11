@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Breaking Changes
+
+- **Backend names may not contain `__`.** The namespace separator moves from `/`
+  to `__` in Phase 1. With `__`, `a` + `b__c` and `a__b` + `c` would both
+  resolve to `a__b__c`. `--check` fails with a rename suggestion (`a__b` →
+  `a-b`, or `a-b2` when that name is taken). This is a forward guard, not a
+  regression: `/` still separates names today.
+
+### Features
+
+- Session `tools/list_changed` is delivered to live MCP sessions (Phase 0).
+  tower-mcp's channel fed only the discovery catalog, so kuguri attaches a
+  second channel with `external_notifications`: 100 ms debounce, 2 s cap, and
+  set-change dedupe.
+- Hot reload compares the config digest before recording or logging, so watcher
+  ticks no longer trigger a reload every 2 s.
+- The direct surface keeps a names-only catalog; the BM25 index is built only
+  for the search surface.
+
 ## [0.10.1] - 2026-12-04
 
 ### Bug Fixes

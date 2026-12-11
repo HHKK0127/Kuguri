@@ -78,7 +78,9 @@ mod tests {
     #[test]
     fn prime_does_not_count_as_a_change() {
         let mut set = ListingSet::new();
+        assert!(set.is_empty());
         set.prime(&["a".into()]);
+        assert!(!set.is_empty());
         assert!(!set.replace_with(&["a".into()]));
     }
 }

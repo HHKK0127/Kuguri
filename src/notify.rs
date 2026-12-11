@@ -6,7 +6,7 @@
 //! second, client-facing channel and attaches it to the transport with
 //! `HttpTransport::external_notifications`.
 //!
-//! Two rules keep that channel quiet (spec v0.4 §11):
+//! Two rules keep that channel quiet (spec v0.6 §3, P0-5/P0-6):
 //!
 //! - only `tools/list_changed` is ever sent;
 //! - a notification is emitted only when the *listed* set actually changes.
@@ -203,9 +203,14 @@ mod tests {
             recv(&mut rx, 4000).await,
             Some(ServerNotification::ToolsListChanged)
         ));
+        let elapsed = started.elapsed();
         assert!(
-            started.elapsed() >= Duration::from_millis(1800),
-            "the cap must hold the send until MAX_WAIT"
+            elapsed >= Duration::from_millis(1800),
+            "the cap must hold the send: {elapsed:?}"
+        );
+        assert!(
+            elapsed < Duration::from_millis(2400),
+            "and must not exceed MAX_WAIT: {elapsed:?}"
         );
         poker.abort();
     }
@@ -253,6 +258,14 @@ mod tests {
         assert!(recv(&mut rx, 300).await.is_none());
         notifier.on_meta_set_changed(true);
         assert!(recv(&mut rx, 2000).await.is_some());
+    }
+
+    #[test]
+    #[should_panic(expected = "prime is startup-only")]
+    fn prime_is_startup_only() {
+        let mut set = ListingSet::new();
+        set.prime(&["a".to_string()]);
+        set.prime(&["b".to_string()]);
     }
 
     #[tokio::test]
