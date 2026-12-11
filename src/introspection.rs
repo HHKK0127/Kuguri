@@ -437,10 +437,7 @@ mod tests {
             validator.inner.introspection_endpoint,
             "https://auth.example.com/oauth/introspect"
         );
-        assert_eq!(
-            validator.inner.expected_audience.as_deref(),
-            Some("kuguri")
-        );
+        assert_eq!(validator.inner.expected_audience.as_deref(), Some("kuguri"));
     }
 
     #[test]

@@ -133,12 +133,10 @@ async fn library_rejects_missing_references_before_starting_a_backend() {
         let mut config = reference_config(field, &reference);
         config.backends[0].command = Some("touch".into());
         config.backends[0].args = vec![marker.to_string_lossy().into()];
-        let result = tokio::time::timeout(
-            Duration::from_secs(5),
-            kuguri::Proxy::from_config(config),
-        )
-        .await
-        .unwrap();
+        let result =
+            tokio::time::timeout(Duration::from_secs(5), kuguri::Proxy::from_config(config))
+                .await
+                .unwrap();
         let error = match result {
             Ok(_) => panic!("missing {field} reference must fail"),
             Err(e) => e,
@@ -160,12 +158,7 @@ async fn cli_rejects_empty_invalid_recursive_and_non_unicode_values() {
     for value in ["", "sentinel\ninvalid", "${sentinel_nested}"] {
         for check in [true, false] {
             rejected(
-                &cli(
-                    &config,
-                    check,
-                    &[("KUGURI_272_TOKEN", OsStr::new(value))],
-                )
-                .await,
+                &cli(&config, check, &[("KUGURI_272_TOKEN", OsStr::new(value))]).await,
                 "auth.tokens[0]",
             );
         }

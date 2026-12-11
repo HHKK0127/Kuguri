@@ -39,9 +39,14 @@ impl Store {
         operation: impl FnOnce(&mut Connection, &Self, i64) -> rusqlite::Result<T> + Send + 'static,
     ) -> Option<T> {
         // Hold the permit inside the job even if its waiter times out/cancels.
-        let permit = self.permit.clone().try_acquire_owned().map_err(|_| {
-            tracing::debug!(target:"kuguri::cache",stage="admission", "SQLite cache bypassed");
-        }).ok()?;
+        let permit = self
+            .permit
+            .clone()
+            .try_acquire_owned()
+            .map_err(|_| {
+                tracing::debug!(target:"kuguri::cache",stage="admission", "SQLite cache bypassed");
+            })
+            .ok()?;
         // Cold schema/WAL creation requires filesystem syncs even with NORMAL.
         // Keep this bounded separately from steady-state queries; healthy CI
         // disks took ~480 ms to initialize, exceeding the 200 ms query budget.

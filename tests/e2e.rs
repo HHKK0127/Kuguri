@@ -489,13 +489,12 @@ async fn e2e_inject_applies_when_arguments_are_null() {
 #[tokio::test]
 async fn e2e_hidden_defaults_apply_when_arguments_are_null() {
     let proxy = build_proxy().await;
-    let config: kuguri::config::ParamOverrideConfig =
-        serde_json::from_value(serde_json::json!({
-            "tool": "echo_args",
-            "hide": ["scope"],
-            "defaults": {"scope": "tenant-a"}
-        }))
-        .unwrap();
+    let config: kuguri::config::ParamOverrideConfig = serde_json::from_value(serde_json::json!({
+        "tool": "echo_args",
+        "hide": ["scope"],
+        "defaults": {"scope": "tenant-a"}
+    }))
+    .unwrap();
     let mut svc = ParamOverrideService::new(proxy, vec![ToolOverride::new("math/", &config)]);
 
     let resp = call(

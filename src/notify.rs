@@ -19,9 +19,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tokio::sync::Notify;
-use tower_mcp::context::{
-    notification_channel, NotificationReceiver, ServerNotification,
-};
+use tower_mcp::context::{NotificationReceiver, ServerNotification, notification_channel};
 
 use crate::listing::ListingSet;
 
@@ -227,7 +225,10 @@ mod tests {
         ));
 
         notifier.on_backend_set_changed(&names(&["a/two", "a/one"]));
-        assert!(recv(&mut rx, 300).await.is_none(), "same set must be silent");
+        assert!(
+            recv(&mut rx, 300).await.is_none(),
+            "same set must be silent"
+        );
     }
 
     #[tokio::test]
@@ -246,7 +247,10 @@ mod tests {
         assert!(recv(&mut rx, 2000).await.is_some());
 
         notifier.on_backend_set_changed(&names(&["a/one", "b/two"]));
-        assert!(recv(&mut rx, 2000).await.is_some(), "new set must be announced");
+        assert!(
+            recv(&mut rx, 2000).await.is_some(),
+            "new set must be announced"
+        );
     }
 
     #[tokio::test]

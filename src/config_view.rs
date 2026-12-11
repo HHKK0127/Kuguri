@@ -195,7 +195,10 @@ mod tests {
 
     #[test]
     fn public_leaves_cannot_accidentally_expose_new_nested_fields() {
-        let view = project(&serde_json::json!({"credential": "sentinel"}), "kuguri.name");
+        let view = project(
+            &serde_json::json!({"credential": "sentinel"}),
+            "kuguri.name",
+        );
         assert_eq!(view, REDACTED);
     }
 

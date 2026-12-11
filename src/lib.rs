@@ -397,9 +397,6 @@ pub mod filter;
 pub mod inject;
 #[cfg(feature = "oauth")]
 pub mod introspection;
-pub mod names;
-pub mod names_layer;
-pub mod notify;
 mod invocation;
 pub mod listing;
 pub mod locked_args;
@@ -408,6 +405,9 @@ pub mod mcp_json;
 #[cfg(feature = "metrics")]
 pub mod metrics;
 pub mod mirror;
+pub mod names;
+pub mod names_layer;
+pub mod notify;
 pub mod outcome;
 pub mod outlier;
 pub mod param_override;

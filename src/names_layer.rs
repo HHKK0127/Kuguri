@@ -26,7 +26,7 @@ use tower::{Layer, Service};
 use tower_mcp::router::{RouterRequest, RouterResponse};
 use tower_mcp_types::protocol::{McpRequest, McpResponse};
 
-use crate::names::{is_meta, PublicNames};
+use crate::names::{PublicNames, is_meta};
 
 /// Tower layer that publishes reduced tool names.
 #[derive(Clone)]
@@ -70,7 +70,11 @@ impl<S> NamesService<S> {
     }
 
     /// Share a table, so callers can inspect or pre-seed it.
-    pub fn with_table(inner: S, separator: impl Into<String>, table: Arc<RwLock<PublicNames>>) -> Self {
+    pub fn with_table(
+        inner: S,
+        separator: impl Into<String>,
+        table: Arc<RwLock<PublicNames>>,
+    ) -> Self {
         Self {
             inner,
             separator: separator.into(),
@@ -157,7 +161,8 @@ where
                     // Migration fallback: the table is not seeded yet, so
                     // reduce the listed name without recording an original.
                     if let Some((backend, local)) = tool.name.split_once(&separator) {
-                        tool.name = format!("{backend}{separator}{}", crate::names::reduce_tool(local));
+                        tool.name =
+                            format!("{backend}{separator}{}", crate::names::reduce_tool(local));
                     }
                 }
             }
@@ -169,7 +174,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_util::{call_service, MockService};
+    use crate::test_util::{MockService, call_service};
     use serde_json::json;
     use tower_mcp::protocol::{CallToolParams, McpRequest, McpResponse};
 

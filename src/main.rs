@@ -7,7 +7,10 @@ use kuguri::Proxy;
 use kuguri::config::ProxyConfig;
 
 #[derive(Parser)]
-#[command(name = "kuguri", about = "kuguri - MCP gateway (derived from mcp-proxy)")]
+#[command(
+    name = "kuguri",
+    about = "kuguri - MCP gateway (derived from mcp-proxy)"
+)]
 struct Cli {
     /// Path to TOML config file.
     /// Default: $XDG_CONFIG_HOME/kuguri/kuguri.toml (fallback: ./kuguri.toml).
@@ -175,9 +178,7 @@ fn print_config_summary(config: &ProxyConfig) -> Result<()> {
         #[cfg(feature = "oauth")]
         Some(kuguri::config::AuthConfig::Jwt { .. }) => "jwt/jwks".to_string(),
         #[cfg(not(feature = "oauth"))]
-        Some(kuguri::config::AuthConfig::Jwt { .. }) => {
-            "jwt/jwks (feature disabled)".to_string()
-        }
+        Some(kuguri::config::AuthConfig::Jwt { .. }) => "jwt/jwks (feature disabled)".to_string(),
         #[cfg(feature = "oauth")]
         Some(kuguri::config::AuthConfig::OAuth {
             token_validation, ..

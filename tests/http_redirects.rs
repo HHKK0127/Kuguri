@@ -60,11 +60,7 @@ async fn cross_origin_redirect_never_receives_backend_credentials() {
         }
     }));
     let (source, source_task) = serve(source).await;
-    assert!(
-        kuguri::Proxy::from_config(config(&source))
-            .await
-            .is_err()
-    );
+    assert!(kuguri::Proxy::from_config(config(&source)).await.is_err());
     let headers = source_headers.lock().unwrap();
     assert!(!headers.is_empty(), "initialization must reach the source");
     assert_eq!(headers[0]["x-api-key"], "private-key");

@@ -173,11 +173,7 @@ impl std::fmt::Display for NameConflict {
             f,
             "public tool name '{}' is produced by both '{}:{}' and '{}:{}'; \
              rename one of them (the '__' reduction is not reversible)",
-            self.public,
-            self.first.backend,
-            self.first.tool,
-            self.second.backend,
-            self.second.tool
+            self.public, self.first.backend, self.first.tool, self.second.backend, self.second.tool
         )
     }
 }
