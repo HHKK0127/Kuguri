@@ -133,7 +133,7 @@ Register kuguri **once** and leave it enabled. Individual servers are opened ins
 | `search` surface, `call` | planned (Phase 4) |
 | Code Mode sandbox | planned (Phase 5) |
 
-The config table is still `[proxy]` and the namespace separator is still `/`. Both change in Phase 1, and `--check` will fail with a migration hint.
+The config table is now `[kuguri]`; the namespace separator is still `/`. The separator changes in Phase 1, and `--check` rejects the old table name with a migration hint.
 
 ## Roadmap
 
@@ -296,7 +296,7 @@ kuguri は**1回だけ**登録し、有効なままにします。個別サー�
 | `search` 面、`call` | 予定（Phase 4） |
 | Code Mode サンドボックス | 予定（Phase 5） |
 
-設定テーブルはまだ `[proxy]`、区切りはまだ `/` です。どちらも Phase 1 で変わり、`--check` は移行手順を添えて落とします。
+設定テーブルは `[kuguri]` になりました。区切りはまだ `/` です。区切りは Phase 1 で変わり、`--check` は旧テーブル名を移行手順付きで拒否します。
 
 ## ロードマップ
 

@@ -10,9 +10,9 @@
 async fn main() -> anyhow::Result<()> {
     let config = kuguri::ProxyConfig::parse(
         r#"
-        [proxy]
+        [kuguri]
         name = "scoped-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "files"

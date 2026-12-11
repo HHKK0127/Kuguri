@@ -1,4 +1,4 @@
-# Prefix for fragments that declare their own [proxy] and [proxy.listen].
+# Prefix for fragments that declare their own [kuguri] and [kuguri.listen].
 [[backends]]
 name = "api"
 transport = "http"

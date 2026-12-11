@@ -84,9 +84,9 @@ max_entries = 10000
     };
     let toml = format!(
         r#"
-[proxy]
+[kuguri]
 name = "bench-proxy"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 0
 

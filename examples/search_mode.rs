@@ -10,12 +10,12 @@
 async fn main() -> anyhow::Result<()> {
     let config = kuguri::ProxyConfig::parse(
         r#"
-        [proxy]
+        [kuguri]
         name = "search-proxy"
         # Search mode: hide individual tools, expose meta-tools only
         tool_exposure = "search"
         # tool_discovery = true   # implied by search mode
-        [proxy.listen]
+        [kuguri.listen]
 
         # Imagine 10+ backends with dozens of tools each...
         [[backends]]

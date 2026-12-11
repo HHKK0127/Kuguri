@@ -9,9 +9,9 @@
 async fn main() -> anyhow::Result<()> {
     let config = kuguri::ProxyConfig::parse(
         r#"
-        [proxy]
+        [kuguri]
         name = "resilient-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         # Primary backend with full resilience stack
         [[backends]]

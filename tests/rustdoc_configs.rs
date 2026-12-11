@@ -308,7 +308,7 @@ async fn required_context_and_stale_fields_fail_real_cli_preparation() {
     let base: toml::Value = toml::from_str(&compose(&complete)).unwrap();
     for field in ["name", "listen"] {
         let mut value = base.clone();
-        value["proxy"].as_table_mut().unwrap().remove(field);
+        value["kuguri"].as_table_mut().unwrap().remove(field);
         assert_parse_rejected(
             &toml::to_string(&value).unwrap(),
             &format!("missing field `{field}`"),
@@ -316,7 +316,7 @@ async fn required_context_and_stale_fields_fail_real_cli_preparation() {
         .await;
     }
     let mut value = base.clone();
-    value["proxy"]
+    value["kuguri"]
         .as_table_mut()
         .unwrap()
         .insert("stale_setting".into(), true.into());
@@ -332,7 +332,7 @@ async fn required_context_and_stale_fields_fail_real_cli_preparation() {
         .find(|(path, _)| path.ends_with("retry.rs"))
         .unwrap()
         .1;
-    assert_parse_rejected(&fragment.text, "missing field `proxy`").await;
+    assert_parse_rejected(&fragment.text, "missing field `kuguri`").await;
 }
 
 #[test]

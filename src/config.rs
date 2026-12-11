@@ -2103,7 +2103,7 @@ impl ProxyConfig {
     /// use kuguri::ProxyConfig;
     ///
     /// let config = ProxyConfig::parse_yaml(r#"
-    /// proxy:
+    /// kuguri:
     ///   name: my-proxy
     ///   listen:
     ///     host: "127.0.0.1"

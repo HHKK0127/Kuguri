@@ -38,7 +38,7 @@ on 8181. Changing only `service.port` leaves the pod template and listener
 unchanged. Both port values must be integers from 1 to 65535.
 
 The `config` string is evaluated as a Helm template. The default uses
-`port = {{ .Values.containerPort }}` under `[proxy.listen]`; retain that expression
+`port = {{ .Values.containerPort }}` under `[kuguri.listen]`; retain that expression
 in custom configuration to keep the listener, container and probes aligned.
 An existing literal TOML listener remains supported, but you must set
 `containerPort` to the same value and bind a pod-reachable host such as `0.0.0.0`.

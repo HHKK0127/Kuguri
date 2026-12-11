@@ -1,4 +1,4 @@
 # Prefix for fragments that declare their own backends.
-[proxy]
+[kuguri]
 name = "rustdoc"
-[proxy.listen]
+[kuguri.listen]

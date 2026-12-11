@@ -11,9 +11,9 @@ async fn main() -> anyhow::Result<()> {
     // OAuth config with auto-discovery
     let config = kuguri::ProxyConfig::parse(
         r#"
-        [proxy]
+        [kuguri]
         name = "oauth-proxy"
-        [proxy.listen]
+        [kuguri.listen]
         host = "0.0.0.0"
         port = 8080
 

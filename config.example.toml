@@ -34,7 +34,7 @@ name = "my-proxy"
 # instructions = "This proxy aggregates multiple MCP backends."
 
 # Global rate limit applied to all requests before per-backend dispatch
-# [proxy.rate_limit]
+# [kuguri.rate_limit]
 # requests = 100
 # period_seconds = 1
 
