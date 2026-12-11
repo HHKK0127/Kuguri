@@ -17,13 +17,13 @@ tower-mcp minor version; see the [tower-mcp dependency](../CONTRIBUTING.md#tower
 | --- | --- | --- |
 | Run a first local proxy | [README quickstart](../README.md#quick-start) | Node/npm required; CLI `--check`, then a full MCP session |
 | Configure transports and policies | [Annotated config](../config.example.toml), [example configs](../examples/) | [Typed config rustdoc](https://docs.rs/mcp-proxy/latest/mcp_proxy/config/); strict preparation before effects |
-| Authenticate and limit callers | [Auth/RBAC guide](../README.md#authentication), [resource identity](../README.md#oauth-resource-identity-and-endpoint-setup) | [Management trust](../README.md#admin-api), separate backend credentials |
+| Authenticate and limit callers | Auth/RBAC guide, resource identity | Management trust, separate backend credentials |
 | Operate a production gateway | [Production recipe](production-gateway.md) | Read-only/replay constraints, telemetry ownership, reload and session limits |
-| Deploy containers / Kubernetes | [Compose](../examples/docker-compose/README.md), [Helm](../charts/mcp-proxy/README.md) | Process probes, listener ports, credential rotation and session affinity |
+| Deploy containers / Kubernetes | [Compose](../examples/docker-compose/README.md), [Helm](../charts/kuguri/README.md) | Process probes, listener ports, credential rotation and session affinity |
 | Understand ordering / caching / recovery | [Crate guide](../src/lib.rs), [cache module](../src/cache.rs), [outcome module](../src/outcome.rs) | Authoritative request order, cache generations and no transparent replay |
 | Embed and shut down | [Crate quickstart/lifecycle](../src/lib.rs), [Rust examples](../examples/library-mode.rs) | Configured router preserves policy; raw upstream access does not |
 | Inspect management contracts | [Admin rustdoc](../src/admin.rs), authenticated `/admin/openapi.json` | Schema/handler inventory plus configured HTTP contract tests |
-| Troubleshoot or change configuration | [Reload guide](../README.md#supported-hot-reload-changes), [management guide](../README.md#admin-api) | Redacted startup snapshots; policy changes require restart |
+| Troubleshoot or change configuration | Reload guide, management guide | Redacted startup snapshots; policy changes require restart |
 | Contribute, validate, prepare a release | [CONTRIBUTING](../CONTRIBUTING.md), [AGENTS](../AGENTS.md) | Docker/NGINX/Redis, feature matrix, exact dependency pins and release hold |
 | Assess patterns / alternatives / performance | [Architecture research](architectures.md), [comparison](comparison.md), [historical benchmarks](benchmarks.md) | Distinguish external/future ingredients and historical measurements |
 | Integrate an external decision gate | [Embedding pilot](external-tool-gates.md) | Application-owned design; no built-in vendor endpoint or live policy stack |

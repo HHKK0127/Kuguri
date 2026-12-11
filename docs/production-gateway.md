@@ -34,7 +34,7 @@ expand `${...}` references. Resolve other values before generating the config.
 The sample JWT audience is the public MCP URL. If an ingress exposes `/mcp`,
 route it to the proxy's `/` and expose the path-aware protected-resource metadata
 endpoint too. Do not derive audience from the internal listener. See
-[OAuth resource identity](../README.md#oauth-resource-identity-and-endpoint-setup).
+OAuth resource identity.
 
 ## Request flow
 
@@ -133,7 +133,7 @@ errors without replay; remote side effects may already have happened. See the
 - Keep the dedicated admin token separate from ordinary JWT roles and credentials.
   `proxy/config` and `GET /admin/config` are redacted startup diagnostics, not an
   editable backup or the current live backend topology. See the
-  [management trust contract](../README.md#admin-api).
+  management trust contract.
 - Follow the [reload/restart contract](https://docs.rs/mcp-proxy/latest/mcp_proxy/#hot-reload).
   This policy-bearing recipe cannot replace backends or edit policy live.
   An admitted plain replacement is initialized before it takes over, so a
@@ -141,7 +141,7 @@ errors without replay; remote side effects may already have happened. See the
   budgets remain #283; list-change refresh after removing an earlier backend
   remains #289.
 - For multiple replicas, follow the [session routing and owner-loss guide](https://docs.rs/mcp-proxy/latest/mcp_proxy/#multiple-replicas-and-sessions)
-  and [Helm guidance](../charts/mcp-proxy/README.md). Redis shares responses, not
+  and [Helm guidance](../charts/kuguri/README.md). Redis shares responses, not
   sessions. Cache reuse requires an explicit generation changed with backend or
   authority semantics; see [cache isolation](https://docs.rs/mcp-proxy/latest/mcp_proxy/cache/).
   Do not replay ambiguous mutating calls after retries, owner loss or cancellation.

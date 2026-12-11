@@ -1,6 +1,6 @@
 # kuguri
 
-[English](#kuguri) | [日本語](#kuguri-日本語)
+[English](#kuguri) | [日本語](#kuguri日本語)
 
 A small side gate for your MCP servers. **Closed by default. Opens only when you pass through.**
 
@@ -163,7 +163,7 @@ Apache-2.0 OR MIT, at your option. See [LICENSE-APACHE](LICENSE-APACHE), [LICENS
 
 # kuguri（日本語）
 
-[English](#kuguri) | [日本語](#kuguri-日本語)
+[English](#kuguri) | [日本語](#kuguri日本語)
 
 MCPサーバーのための小さなくぐり戸。**普段は閉まっていて、通るときだけ開きます。**
 
