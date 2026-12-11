@@ -22,7 +22,7 @@ import urllib.request
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-CHART = REPO / "charts/mcp-proxy"
+CHART = REPO / "charts/kuguri"
 VERSION = tomllib.loads((REPO / "Cargo.toml").read_text())["package"]["version"]
 
 
@@ -55,7 +55,7 @@ def config(docs):
 
 def ports(docs, service, application):
     container = pod_template(docs)["spec"]["containers"][0]
-    assert container["image"] == f"ghcr.io/joshrotenberg/mcp-proxy:{VERSION}"
+    assert container["image"] == f"ghcr.io/hhkk0127/kuguri:{VERSION}"
     assert container["ports"] == [
         {"name": "http", "containerPort": application, "protocol": "TCP"}
     ]
@@ -65,7 +65,7 @@ def ports(docs, service, application):
         {"port": service, "targetPort": "http", "protocol": "TCP", "name": "http"}
     ]
     assert docs["Pod"]["spec"]["containers"][0]["args"][-1] == (
-        f"http://health-check-mcp-proxy:{service}/readyz"
+        f"http://health-check-kuguri:{service}/readyz"
     )
     assert tomllib.loads(config(docs))["proxy"]["listen"] == {
         "host": "0.0.0.0", "port": application
@@ -165,7 +165,7 @@ RESTRICTED_CONTAINER = {
     "allowPrivilegeEscalation": False, "readOnlyRootFilesystem": True,
     "capabilities": {"drop": ["ALL"]},
 }
-WRITABLE = {"writable-tmp": "/tmp", "writable-state": "/var/lib/mcp-proxy"}
+WRITABLE = {"writable-tmp": "/tmp", "writable-state": "/var/lib/kuguri"}
 
 
 def restricted_checks(base, directory):
@@ -332,7 +332,7 @@ def runtime_check(directory, *, binary=None, image=None, backend="stdio"):
     else:
         command = ["docker", "run", "--rm", "--name", container, *docker_restrictions(docs),
                    "--add-host", "host.docker.internal:host-gateway",
-                   "-v", f"{config_path}:/etc/mcp-proxy/proxy.toml:ro",
+                   "-v", f"{config_path}:/etc/kuguri/proxy.toml:ro",
                    "-p", f"127.0.0.1:{port}:{port}", image]
         startup = 60
     config_path.write_text(source)

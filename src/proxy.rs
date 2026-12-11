@@ -117,6 +117,7 @@ impl Proxy {
         #[cfg(feature = "discovery")]
         let names_only = !(config.proxy.tool_discovery
             || config.proxy.tool_exposure == crate::config::ToolExposure::Search);
+        #[cfg(feature = "discovery")]
         let discovery_catalog = Some(crate::discovery::DiscoveryCatalog::new_with(
             &config.proxy.separator,
             names_only,

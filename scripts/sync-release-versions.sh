@@ -6,7 +6,7 @@
 #
 #   README.md                   `mcp-proxy = "X.Y"` dependency example
 #                               (tests/documentation.rs)
-#   charts/mcp-proxy/Chart.yaml `appVersion`, the default image tag
+#   charts/kuguri/Chart.yaml `appVersion`, the default image tag
 #                               (scripts/check-chart.py)
 #   fuzz/Cargo.lock             the path dependency's recorded version
 #                               (the fuzz job builds with --locked)
@@ -37,11 +37,11 @@ replace() {
   rm -f "$tmp"
 }
 
-replace README.md "s/^mcp-proxy = \"[0-9]+\.[0-9]+\"$/mcp-proxy = \"$minor\"/"
-replace charts/mcp-proxy/Chart.yaml "s/^appVersion: \"[^\"]*\"$/appVersion: \"$version\"/"
+replace README.md "s/^kuguri = \"[0-9]+\.[0-9]+\"$/mcp-proxy = \"$minor\"/"
+replace charts/kuguri/Chart.yaml "s/^appVersion: \"[^\"]*\"$/appVersion: \"$version\"/"
 
 before=$(cksum < fuzz/Cargo.lock)
-cargo update --quiet --manifest-path fuzz/Cargo.toml --package mcp-proxy
+cargo update --quiet --manifest-path fuzz/Cargo.toml --package kuguri
 if [[ "$(cksum < fuzz/Cargo.lock)" != "$before" ]]; then
   echo "updated fuzz/Cargo.lock"
 fi
@@ -50,7 +50,7 @@ grep -q "^mcp-proxy = \"$minor\"$" README.md || {
   echo "README.md has no 'mcp-proxy = \"$minor\"' dependency line" >&2
   exit 1
 }
-grep -q "^appVersion: \"$version\"$" charts/mcp-proxy/Chart.yaml || {
-  echo "charts/mcp-proxy/Chart.yaml appVersion is not $version" >&2
+grep -q "^appVersion: \"$version\"$" charts/kuguri/Chart.yaml || {
+  echo "charts/kuguri/Chart.yaml appVersion is not $version" >&2
   exit 1
 }

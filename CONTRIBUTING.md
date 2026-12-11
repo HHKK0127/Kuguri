@@ -43,10 +43,10 @@ external MCP servers are needed.
 
 Helm changes also require `./scripts/check-chart.sh` with Helm 3, Python 3.11+
 and PyYAML 6.0.3. After `cargo build --locked`, run
-`./scripts/check-chart.sh --binary target/debug/mcp-proxy` to exercise the actual
+`./scripts/check-chart.sh --binary target/debug/kuguri` to exercise the actual
 CLI from rendered nondefault-port configuration through probes and a complete
 MCP session. CI runs both render/rollout/schema checks and this application
-smoke test. See the [chart guide](charts/mcp-proxy/README.md) for port and
+smoke test. See the [chart guide](charts/kuguri/README.md) for port and
 credential-rotation contracts and the limits of these cluster-free checks.
 
 ## tower-mcp dependency
@@ -228,7 +228,7 @@ failures non-destructive.
 
 Run Cargo feature modes sequentially when sharing a target directory, or use
 separate target directories. The build lock does not cover the entire test run:
-another mode can replace `target/debug/mcp-proxy` while CLI integration tests are
+another mode can replace `target/debug/kuguri` while CLI integration tests are
 still using it, invalidating feature checks. CI matrix jobs have isolated targets.
 
 Logical SQLite cache tests use real files through `support/sqlite.rs`, on Linux

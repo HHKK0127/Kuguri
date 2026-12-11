@@ -5424,6 +5424,9 @@ url = "http://127.0.0.1:9999/"
 /// `deny_unknown_fields` would only report `unknown field 'proxy'`, which is
 /// not a migration. Detect the old spelling in the raw text first so `--check`
 /// can print the exact edit (spec v0.6, Phase 1).
+// Kept at the end of the file: moving it above `mod tests` is a large diff
+// for no behaviour change, and the lint only fires on that ordering.
+#[allow(clippy::items_after_test_module)]
 fn reject_legacy_sections(input: &str) -> Result<()> {
     for line in input.lines() {
         let line = line.trim_start();

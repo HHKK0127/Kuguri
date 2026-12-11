@@ -255,6 +255,7 @@ fn readme_config(auth_type: Option<&str>) -> kuguri::ProxyConfig {
 }
 /// A JWT configuration independent of the README: the README documents the
 /// quickstart, not every auth mode.
+#[cfg(feature = "oauth")]
 fn jwt_config() -> kuguri::ProxyConfig {
     kuguri::ProxyConfig::parse(
         r#"
@@ -308,9 +309,7 @@ async fn assert_echo(session: &Session, backend: &Backend, prefix: &str) {
     let echo = format!("{prefix}/echo");
     assert_eq!(names, [blocked.as_str(), echo.as_str()]);
     assert!(backend.calls().is_empty());
-    let reply = session
-        .call(&echo, json!({"documented":"workflow"}))
-        .await;
+    let reply = session.call(&echo, json!({"documented":"workflow"})).await;
     let content = &success(&reply)["content"];
     assert_eq!(content.as_array().unwrap().len(), 1);
     assert_eq!(content[0]["type"], "text");

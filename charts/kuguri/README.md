@@ -3,7 +3,7 @@
 Install from this checkout:
 
 ```sh
-helm upgrade --install mcp-proxy ./charts/mcp-proxy -f my-values.yaml
+helm upgrade --install mcp-proxy ./charts/kuguri -f my-values.yaml
 ```
 
 Set `config` to your proxy TOML and supply referenced environment variables through
@@ -17,7 +17,7 @@ metadata or templates change. `image.tag` can explicitly select another release.
 Run `./scripts/check-chart.sh` from the repository root with Helm 3, Python 3.11+
 and PyYAML installed (`python3 -m pip install PyYAML==6.0.3`). It checks rendered
 ports, authenticated probes, value bounds and config/Secret rollout triggers.
-After `cargo build --locked`, add `--binary target/debug/mcp-proxy` to start the
+After `cargo build --locked`, add `--binary target/debug/kuguri` to start the
 actual CLI from rendered nondefault-port configuration and run probes and a full
 MCP session. CI runs both checks. These are local render/application tests;
 they do not replace installation and `helm test mcp-proxy` against your cluster.
@@ -29,7 +29,7 @@ defaults to 8080 and names the application's `http` port; the Service target and
 both probes use that named port. For example:
 
 ```sh
-helm upgrade --install mcp-proxy ./charts/mcp-proxy \
+helm upgrade --install mcp-proxy ./charts/kuguri \
   --set service.port=9090 --set containerPort=8181 -f my-values.yaml
 ```
 
@@ -98,7 +98,7 @@ Since chart 0.3.0 the defaults meet the Kubernetes Pod Security Standards
 | `podSecurityContext` | `runAsNonRoot: true`, UID/GID/`fsGroup` 65532, `seccompProfile: RuntimeDefault` |
 | `securityContext` | `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, drop `ALL` capabilities |
 | `serviceAccount.automount` | `false`: no service-account token is mounted; mcp-proxy does not call the Kubernetes API |
-| `writableVolumes` | `emptyDir` at `/tmp` and `/var/lib/mcp-proxy` |
+| `writableVolumes` | `emptyDir` at `/tmp` and `/var/lib/kuguri` |
 
 The `helm test` pod uses the same contexts. UID 65532 matches the image's
 `USER`. Images up to 0.7.0 run as root by default but work unchanged under these

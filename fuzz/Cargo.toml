@@ -1,5 +1,5 @@
 [package]
-name = "mcp-proxy-fuzz"
+name = "kuguri-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -12,11 +12,11 @@ cargo-fuzz = true
 
 [features]
 default = ["yaml"]
-yaml = ["mcp-proxy/yaml"]
+yaml = ["kuguri/yaml"]
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
-mcp-proxy = { path = "..", default-features = false }
+kuguri = { path = "..", default-features = false }
 futures-util = "0.3"
 serde_json = "1"
 toml = "1"
