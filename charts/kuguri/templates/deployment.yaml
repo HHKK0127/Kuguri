@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "mcp-proxy.fullname" . }}
+  name: {{ include "kuguri.fullname" . }}
   labels:
-    {{- include "mcp-proxy.labels" . | nindent 4 }}
+    {{- include "kuguri.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "mcp-proxy.selectorLabels" . | nindent 6 }}
+      {{- include "kuguri.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
@@ -20,13 +20,13 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels:
-        {{- include "mcp-proxy.selectorLabels" . | nindent 8 }}
+        {{- include "kuguri.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "mcp-proxy.serviceAccountName" . }}
+      serviceAccountName: {{ include "kuguri.serviceAccountName" . }}
       automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       {{- with .Values.podSecurityContext }}
       securityContext:
@@ -82,7 +82,7 @@ spec:
       volumes:
         - name: config
           configMap:
-            name: {{ include "mcp-proxy.fullname" . }}-config
+            name: {{ include "kuguri.fullname" . }}-config
         {{- range .Values.writableVolumes }}
         - name: writable-{{ .name }}
           emptyDir: {}

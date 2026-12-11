@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "mcp-proxy.name" -}}
+{{- define "kuguri.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "mcp-proxy.fullname" -}}
+{{- define "kuguri.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,16 +24,16 @@ Create a default fully qualified app name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "mcp-proxy.chart" -}}
+{{- define "kuguri.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "mcp-proxy.labels" -}}
-helm.sh/chart: {{ include "mcp-proxy.chart" . }}
-{{ include "mcp-proxy.selectorLabels" . }}
+{{- define "kuguri.labels" -}}
+helm.sh/chart: {{ include "kuguri.chart" . }}
+{{ include "kuguri.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -43,17 +43,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "mcp-proxy.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "mcp-proxy.name" . }}
+{{- define "kuguri.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "kuguri.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "mcp-proxy.serviceAccountName" -}}
+{{- define "kuguri.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "mcp-proxy.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "kuguri.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

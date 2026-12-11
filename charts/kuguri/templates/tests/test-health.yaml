@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: "{{ include "mcp-proxy.fullname" . }}-test-health"
+  name: "{{ include "kuguri.fullname" . }}-test-health"
   labels:
-    {{- include "mcp-proxy.labels" . | nindent 4 }}
+    {{- include "kuguri.labels" . | nindent 4 }}
   annotations:
     "helm.sh/hook": test
 spec:
@@ -16,7 +16,7 @@ spec:
     - name: wget
       image: busybox
       command: ['wget']
-      args: ['--spider', '--timeout=5', 'http://{{ include "mcp-proxy.fullname" . }}:{{ .Values.service.port }}/readyz']
+      args: ['--spider', '--timeout=5', 'http://{{ include "kuguri.fullname" . }}:{{ .Values.service.port }}/readyz']
       {{- with .Values.securityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
