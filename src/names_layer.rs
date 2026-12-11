@@ -26,7 +26,7 @@ use tower::{Layer, Service};
 use tower_mcp::router::{RouterRequest, RouterResponse};
 use tower_mcp_types::protocol::{McpRequest, McpResponse};
 
-use crate::names::{is_meta, reduce_tool, PublicNames};
+use crate::names::{is_meta, PublicNames};
 
 /// Tower layer that publishes reduced tool names.
 #[derive(Clone)]
@@ -35,6 +35,7 @@ pub struct NamesLayer {
 }
 
 impl NamesLayer {
+    /// Create a layer using `separator` to split internal names.
     pub fn new(separator: impl Into<String>) -> Self {
         Self {
             separator: separator.into(),
@@ -59,6 +60,7 @@ pub struct NamesService<S> {
 }
 
 impl<S> NamesService<S> {
+    /// Wrap `inner` with an empty name table.
     pub fn new(inner: S, separator: impl Into<String>) -> Self {
         Self {
             inner,
@@ -74,27 +76,6 @@ impl<S> NamesService<S> {
             separator: separator.into(),
             table,
         }
-    }
-
-    fn publish(&self, internal: &str) -> Option<String> {
-        let (backend, tool) = internal.split_once(&self.separator)?;
-        let mut table = self.table.write().expect("name table");
-        table
-            .publish(backend, tool, None, &self.separator)
-            .ok()
-            .or_else(|| {
-                // Already published (list is served more than once); find the
-                // public name that maps back to this pair.
-                table
-                    .names()
-                    .into_iter()
-                    .find(|public| {
-                        table
-                            .resolve(public)
-                            .is_some_and(|p| p.backend == backend && p.tool == tool)
-                    })
-                    .map(str::to_string)
-            })
     }
 
     fn internal(&self, public: &str) -> Option<String> {
@@ -123,17 +104,14 @@ where
 
     fn call(&mut self, mut req: RouterRequest) -> Self::Future {
         // Public -> internal, before authorization sees the name.
-        match &mut req.inner {
-            McpRequest::CallTool(params) => {
-                if is_meta(&params.name) {
-                    // Meta tools are not backend tools; leave the name so the
-                    // router reports an unknown tool instead of forwarding it.
-                    params.name = format!("{}__{}", "kuguri", params.name);
-                } else if let Some(internal) = self.internal(&params.name) {
-                    params.name = internal;
-                }
+        if let McpRequest::CallTool(params) = &mut req.inner {
+            if is_meta(&params.name) {
+                // Meta tools are not backend tools; leave the name so the
+                // router reports an unknown tool instead of forwarding it.
+                params.name = format!("{}__{}", "kuguri", params.name);
+            } else if let Some(internal) = self.internal(&params.name) {
+                params.name = internal;
             }
-            _ => {}
         }
 
         let fut = self.inner.call(req);

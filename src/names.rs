@@ -56,7 +56,9 @@ pub fn reduce_tool(name: &str) -> String {
 /// A published name and the pair it came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Published {
+    /// Backend that owns the tool.
     pub backend: String,
+    /// Tool name as the backend knows it (before reduction).
     pub tool: String,
 }
 
@@ -70,6 +72,7 @@ pub struct PublicNames {
 }
 
 impl PublicNames {
+    /// An empty map.
     pub fn new() -> Self {
         Self::default()
     }
@@ -112,10 +115,12 @@ impl PublicNames {
         self.forward.get(public)
     }
 
+    /// Number of published names.
     pub fn len(&self) -> usize {
         self.forward.len()
     }
 
+    /// Whether nothing is published.
     pub fn is_empty(&self) -> bool {
         self.forward.is_empty()
     }
@@ -131,8 +136,11 @@ impl PublicNames {
 /// Two tools would publish under the same name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NameConflict {
+    /// The public name both tools would produce.
     pub public: String,
+    /// The tool that claimed the name first.
     pub first: Published,
+    /// The tool that collided.
     pub second: Published,
 }
 
