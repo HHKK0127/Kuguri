@@ -125,6 +125,29 @@ impl PublicNames {
         self.forward.is_empty()
     }
 
+    /// Rebuild the whole table from a revision's tools.
+    ///
+    /// Entries are `(backend, original tool, alias)`. Called whenever the
+    /// catalog changes, so a removed tool stops resolving instead of keeping
+    /// a stale public name alive (spec v0.9 §11.5 / v0.8 P0-3).
+    pub fn rebuild(
+        &mut self,
+        entries: &[(String, String, Option<String>)],
+        separator: &str,
+    ) -> Result<(), NameConflict> {
+        self.forward.clear();
+        for (backend, tool, alias) in entries {
+            self.publish(backend, tool, alias.as_deref(), separator)?;
+        }
+        Ok(())
+    }
+
+    /// Internal name (`backend` + separator + original tool) for a public name.
+    pub fn internal_for(&self, public: &str, separator: &str) -> Option<String> {
+        self.resolve(public)
+            .map(|p| format!("{}{}{}", p.backend, separator, p.tool))
+    }
+
     /// Every published name, sorted. Used by the startup collision report.
     pub fn names(&self) -> Vec<&str> {
         let mut names: Vec<&str> = self.forward.keys().map(String::as_str).collect();
@@ -200,6 +223,27 @@ mod tests {
         assert_eq!(err.second.tool, "bar_baz");
         assert!(err.to_string().contains("foo:bar__baz"));
         assert!(err.to_string().contains("foo:bar_baz"));
+    }
+
+    #[test]
+    fn rebuild_drops_removed_tools_and_reports_hidden_collisions() {
+        let mut names = PublicNames::new();
+        names
+            .rebuild(
+                &[
+                    ("a".into(), "x__y".into(), None),
+                    ("a".into(), "x_y".into(), None),
+                ],
+                "__",
+            )
+            .unwrap_err();
+
+        names
+            .rebuild(&[("a".into(), "x__y".into(), None)], "__")
+            .unwrap();
+        assert_eq!(names.internal_for("a__x_y", "__").unwrap(), "a__x__y");
+        names.rebuild(&[], "__").unwrap();
+        assert!(names.internal_for("a__x_y", "__").is_none());
     }
 
     #[test]

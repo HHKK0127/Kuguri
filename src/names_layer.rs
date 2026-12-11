@@ -80,9 +80,21 @@ impl<S> NamesService<S> {
 
     fn internal(&self, public: &str) -> Option<String> {
         let table = self.table.read().expect("name table");
-        table
-            .resolve(public)
-            .map(|p| format!("{}{}{}", p.backend, self.separator, p.tool))
+        table.internal_for(public, &self.separator)
+    }
+
+    /// Replace the table with a new revision's tools.
+    ///
+    /// Tools are `(backend, original tool, alias)`; originals are stored, so a
+    /// request never needs to reverse an alias.
+    pub fn rebuild(
+        &self,
+        entries: &[(String, String, Option<String>)],
+    ) -> Result<(), crate::names::NameConflict> {
+        self.table
+            .write()
+            .expect("name table")
+            .rebuild(entries, &self.separator)
     }
 }
 
@@ -125,12 +137,27 @@ where
                 && let McpResponse::ListTools(list) = mcp_resp
             {
                 for tool in &mut list.tools {
-                    let Some((backend, local)) = tool.name.split_once(&separator) else {
+                    if let Some(public) = table
+                        .read()
+                        .expect("name table")
+                        .names()
+                        .into_iter()
+                        .find(|public| {
+                            table
+                                .read()
+                                .expect("name table")
+                                .internal_for(public, &separator)
+                                .as_deref()
+                                == Some(tool.name.as_str())
+                        })
+                    {
+                        tool.name = public.to_string();
                         continue;
-                    };
-                    let mut guard = table.write().expect("name table");
-                    if let Ok(public) = guard.publish(backend, local, None, &separator) {
-                        tool.name = public;
+                    }
+                    // Migration fallback: the table is not seeded yet, so
+                    // reduce the listed name without recording an original.
+                    if let Some((backend, local)) = tool.name.split_once(&separator) {
+                        tool.name = format!("{backend}{separator}{}", crate::names::reduce_tool(local));
                     }
                 }
             }
@@ -174,7 +201,9 @@ mod tests {
         let inner = MockService::with_tools(&["files__read__file"]);
         let table = Arc::new(RwLock::new(PublicNames::new()));
         let mut service = NamesService::with_table(inner, "__", Arc::clone(&table));
-        let _ = call_service(&mut service, McpRequest::ListTools(Default::default())).await;
+        service
+            .rebuild(&[("files".into(), "read__file".into(), None)])
+            .unwrap();
 
         let response = call_service(&mut service, call("files__read_file")).await;
         let McpResponse::CallTool(result) = response.inner.unwrap() else {
