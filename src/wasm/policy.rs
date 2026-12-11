@@ -552,9 +552,7 @@ mod tests {
             found += 1;
         }
         // The v0.1 README does not carry upstream's wasm policy examples.
-        if found == 0 {
-            return;
-        }
+        if found == 0 {}
     }
 
     use super::*;
