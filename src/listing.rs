@@ -20,16 +20,27 @@ impl ListingSet {
     }
 
     /// Replace the set and report whether the listing actually changed.
+    ///
+    /// The set is built first: comparing lengths would treat `["a", "a"]` as
+    /// different from `["a"]` (spec v0.6 P0-6).
     pub fn replace_with(&mut self, names: &[String]) -> bool {
-        let changed = self.names.len() != names.len() || names.iter().any(|n| !self.names.contains(n));
-        if changed {
-            self.names = names.iter().cloned().collect();
+        let next: BTreeSet<String> = names.iter().cloned().collect();
+        if next == self.names {
+            return false;
         }
-        changed
+        self.names = next;
+        true
     }
 
-    /// Seed the set without reporting a change (startup).
+    /// Seed the set at startup without reporting a change.
+    ///
+    /// Startup only. Calling it while serving discards the comparison baseline
+    /// and loses the next real change (spec v0.6 P0-7).
     pub fn prime(&mut self, names: &[String]) {
+        debug_assert!(
+            self.names.is_empty(),
+            "prime is startup-only; use replace_with while serving"
+        );
         self.names = names.iter().cloned().collect();
     }
 
@@ -55,6 +66,13 @@ mod tests {
         assert!(!set.replace_with(&["a".into(), "b".into()]));
         assert!(set.replace_with(&["a".into()]));
         assert_eq!(set.len(), 1);
+    }
+
+    #[test]
+    fn duplicates_do_not_count_as_a_change() {
+        let mut set = ListingSet::new();
+        assert!(set.replace_with(&["a".into(), "a".into()]));
+        assert!(!set.replace_with(&["a".into()]));
     }
 
     #[test]

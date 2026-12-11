@@ -28,6 +28,12 @@ use crate::listing::ListingSet;
 /// Debounce window for `notifications/tools/list_changed`.
 const DEBOUNCE: Duration = Duration::from_millis(100);
 
+/// Upper bound on window extension. Without it, pokes arriving faster than
+/// the debounce window would postpone the notification forever (spec v0.6
+/// P0-5). Debounce coalesces bursts; the P1 rate limit, added later, bounds
+/// steady-state traffic. They are separate jobs.
+const MAX_WAIT: Duration = Duration::from_secs(2);
+
 /// Handle used by kuguri to tell live sessions that the tool surface changed.
 #[derive(Clone)]
 pub struct Notifier {
@@ -55,10 +61,13 @@ impl Notifier {
 
                 // Trailing edge with window extension: a poke during the wait
                 // restarts the window, so a burst that straddles the boundary
-                // still produces exactly one notification.
+                // still produces exactly one notification. The deadline caps
+                // the extension so continuous pokes cannot starve the send.
+                let deadline = tokio::time::Instant::now() + MAX_WAIT;
                 loop {
                     tokio::select! {
                         _ = tokio::time::sleep(DEBOUNCE) => break,
+                        _ = tokio::time::sleep_until(deadline) => break,
                         _ = task_poke.notified() => continue,
                     }
                 }
@@ -89,7 +98,9 @@ impl Notifier {
 
     /// Seed the meta listing at startup without announcing it.
     pub fn prime_meta(&self, code_enabled: bool) {
-        *self.meta.lock().expect("meta lock") = Some(code_enabled);
+        let mut current = self.meta.lock().expect("meta lock");
+        debug_assert!(current.is_none(), "prime_meta is startup-only");
+        *current = Some(code_enabled);
     }
 
     /// Announce a new listing if it differs from the last one.
@@ -172,6 +183,31 @@ mod tests {
             recv(&mut rx, 400).await.is_none(),
             "a poke inside the window restarts it; only one notification"
         );
+    }
+
+    #[tokio::test]
+    async fn continuous_pokes_are_capped_at_max_wait() {
+        let (notifier, mut rx) = Notifier::start(16);
+        let poker = {
+            let notifier = notifier.clone();
+            tokio::spawn(async move {
+                for _ in 0..50 {
+                    notifier.tools_changed();
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                }
+            })
+        };
+
+        let started = std::time::Instant::now();
+        assert!(matches!(
+            recv(&mut rx, 4000).await,
+            Some(ServerNotification::ToolsListChanged)
+        ));
+        assert!(
+            started.elapsed() >= Duration::from_millis(1800),
+            "the cap must hold the send until MAX_WAIT"
+        );
+        poker.abort();
     }
 
     #[tokio::test]

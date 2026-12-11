@@ -294,6 +294,13 @@ pub(crate) fn validate(config: &ProxyConfig) -> Result<()> {
         );
         local(&backend.name, &config.proxy.separator, "backend.name")?;
         ensure!(
+            !backend.name.contains("__"),
+            "backend.name '{}' must not contain '__': with the '__' namespace separator, \
+             'a' + 'b__c' and 'a__b' + 'c' would both map to 'a__b__c'. Rename it to '{}'.",
+            backend.name,
+            backend.name.replace("__", "-")
+        );
+        ensure!(
             backend.name != "proxy",
             "backend.name 'proxy' is reserved for management and discovery"
         );

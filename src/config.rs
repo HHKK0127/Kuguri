@@ -348,7 +348,8 @@
 //! nested resilience/security and observability settings. Free-form maps such
 //! as backend environment, headers, injected arguments and parameter defaults
 //! remain data. Fix existing typos instead of relying on ignored fields. Backend
-//! names must be nonempty, contain neither whitespace nor the separator, and
+//! names must be nonempty, contain neither whitespace nor the separator, must
+//! not contain `__` (the namespace separator would become ambiguous), and
 //! cannot be `proxy` (reserved for management/discovery).
 //! Listen hosts must be IP addresses (bare/bracketed IPv6) or DNS hostnames,
 //! without a port; port zero remains available for ephemeral binding.
@@ -5392,5 +5393,21 @@ backends:
         assert_eq!(config.backends[0].priority, 0);
         assert_eq!(config.backends[1].priority, 10);
         assert_eq!(config.backends[2].priority, 5);
+    }
+
+    #[test]
+    fn rejects_backend_names_containing_double_underscore() {
+        let config = r#"
+[proxy]
+name = "ns-check"
+[proxy.listen]
+[[backends]]
+name = "a__b"
+transport = "http"
+url = "http://127.0.0.1:9999/"
+"#;
+        let error = ProxyConfig::parse(config).unwrap_err().to_string();
+        assert!(error.contains("__"), "error names the sequence: {error}");
+        assert!(error.contains("a-b"), "error suggests a replacement: {error}");
     }
 }
