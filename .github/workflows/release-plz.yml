@@ -4,10 +4,10 @@ permissions:
   pull-requests: write
   contents: write
 
+# Manual only until a crates.io token is configured: the crate is not
+# published, so every push would fail at the release step.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   release-plz:
