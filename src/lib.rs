@@ -398,6 +398,7 @@ pub mod inject;
 #[cfg(feature = "oauth")]
 pub mod introspection;
 pub mod names;
+pub mod names_layer;
 pub mod notify;
 mod invocation;
 pub mod listing;
