@@ -5415,7 +5415,10 @@ url = "http://127.0.0.1:9999/"
 "#;
         let error = ProxyConfig::parse(config).unwrap_err().to_string();
         assert!(error.contains("__"), "error names the sequence: {error}");
-        assert!(error.contains("a-b"), "error suggests a replacement: {error}");
+        assert!(
+            error.contains("a-b"),
+            "error suggests a replacement: {error}"
+        );
     }
 }
 
