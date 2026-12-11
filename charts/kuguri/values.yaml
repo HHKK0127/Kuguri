@@ -3,7 +3,7 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/joshrotenberg/mcp-proxy
+  repository: ghcr.io/hhkk0127/kuguri
   tag: ""  # Defaults to Chart.appVersion
   pullPolicy: IfNotPresent
 
@@ -17,9 +17,9 @@ containerPort: 8080
 # Proxy configuration (rendered as a Helm template into proxy.toml in a ConfigMap)
 # This is the full mcp-proxy TOML config. See config.example.toml for all options.
 config: |
-  [proxy]
-  name = "mcp-proxy"
-  [proxy.listen]
+  [kuguri]
+  name = "kuguri"
+  [kuguri.listen]
   host = "0.0.0.0"
   port = {{ .Values.containerPort }}
 
@@ -130,10 +130,10 @@ securityContext:
       - ALL
 
 # emptyDir volumes mounted writable so a read-only root filesystem keeps scratch
-# space for stdio backends (/tmp) and file-backed state (/var/lib/mcp-proxy).
+# space for stdio backends (/tmp) and file-backed state (/var/lib/kuguri).
 # Set to [] to mount none.
 writableVolumes:
   - name: tmp
     mountPath: /tmp
   - name: state
-    mountPath: /var/lib/mcp-proxy
+    mountPath: /var/lib/kuguri

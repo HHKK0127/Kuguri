@@ -67,7 +67,7 @@ def ports(docs, service, application):
     assert docs["Pod"]["spec"]["containers"][0]["args"][-1] == (
         f"http://health-check-kuguri:{service}/readyz"
     )
-    assert tomllib.loads(config(docs))["proxy"]["listen"] == {
+    assert tomllib.loads(config(docs))["kuguri"]["listen"] == {
         "host": "0.0.0.0", "port": application
     }
 
