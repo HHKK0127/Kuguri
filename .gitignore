@@ -9,3 +9,9 @@ __pycache__/
 /fuzz/artifacts/
 /fuzz/corpus/
 /wasm/guests/docs.wasm
+
+*.profraw
+*.orig
+*.rej
+.DS_Store
+*.bundle
