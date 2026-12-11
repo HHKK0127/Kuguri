@@ -399,6 +399,7 @@ pub mod inject;
 pub mod introspection;
 pub mod notify;
 mod invocation;
+pub mod listing;
 pub mod locked_args;
 mod management;
 pub mod mcp_json;

@@ -254,7 +254,10 @@ impl Proxy {
         let discovery_tools = match (&discovery_catalog, notification_rx) {
             (Some(catalog), Some(rx)) => {
                 catalog.refresh().await;
-                notifier.on_backend_set_changed(&catalog.tool_ids());
+                // Seed without announcing: the transport is not serving yet,
+                // and a queued notification would reach the first client.
+                notifier.prime(&catalog.tool_ids());
+                notifier.prime_meta(false);
                 catalog.listen(rx, Some(notifier.clone()));
                 Some(catalog.tools())
             }
