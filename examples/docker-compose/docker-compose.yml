@@ -1,5 +1,5 @@
 services:
-  proxy:
+  kuguri:
     build:
       context: ../..
       dockerfile: Dockerfile

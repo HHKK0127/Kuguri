@@ -1,9 +1,9 @@
 # WebSocket backend example
 # Connect to a WebSocket-based MCP server alongside stdio and HTTP backends.
 
-[proxy]
+[kuguri]
 name = "ws-proxy"
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

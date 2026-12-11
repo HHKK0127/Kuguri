@@ -13,7 +13,7 @@ async fn fixture(executable: bool) -> (app::App, backend::Backend, String) {
     let reservation = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = reservation.local_addr().unwrap().port();
     let config = format!(
-        "[proxy]\nname='openapi-contract'\n[proxy.listen]\nhost='127.0.0.1'\nport={port}\n[auth]\ntype='bearer'\ntokens=['ordinary-token']\n[security]\nadmin_token='management-token'\n[[backends]]\nname='api'\n{}\n",
+        "[kuguri]\nname='openapi-contract'\n[kuguri.listen]\nhost='127.0.0.1'\nport={port}\n[auth]\ntype='bearer'\ntokens=['ordinary-token']\n[security]\nadmin_token='management-token'\n[[backends]]\nname='api'\n{}\n",
         backend.config
     );
     drop(reservation);

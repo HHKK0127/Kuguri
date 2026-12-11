@@ -117,10 +117,10 @@ async fn spawn_proxy_server() -> (SocketAddr, tokio::task::JoinHandle<()>) {
 
     let test_config = ProxyConfig::parse(
         r#"
-        [proxy]
+        [kuguri]
         name = "test-proxy"
         version = "1.0.0"
-        [proxy.listen]
+        [kuguri.listen]
         [security]
         admin_token = "http-test-admin"
 
@@ -224,10 +224,10 @@ async fn spawn_proxy_server_with_bearer(token: &str) -> (SocketAddr, tokio::task
     // Config carries an admin_token so `admin_router` builds its auth layer.
     let test_config = ProxyConfig::parse(&format!(
         r#"
-        [proxy]
+        [kuguri]
         name = "test-proxy"
         version = "1.0.0"
-        [proxy.listen]
+        [kuguri.listen]
 
         [security]
         admin_token = "{token}-admin"

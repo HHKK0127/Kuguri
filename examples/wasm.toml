@@ -1,9 +1,9 @@
 # Sandboxed guests served in-process. Needs the `wasm` feature and the JS
 # runtime (cd wasm/js-runtime && npm install && npm run build).
-[proxy]
+[kuguri]
 name = "wasm-guests"
 
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 

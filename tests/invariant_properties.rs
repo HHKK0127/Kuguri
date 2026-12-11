@@ -21,15 +21,15 @@ fn json_value() -> impl Strategy<Value = Value> {
     })
 }
 fn raw() -> Value {
-    json!({"proxy":{"name":"properties","listen":{}},"backends":[{"name":"api","transport":"stdio","command":"never-spawned"}]})
+    json!({"kuguri":{"name":"properties","listen":{}},"backends":[{"name":"api","transport":"stdio","command":"never-spawned"}]})
 }
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(48))]
     #[test]
     fn preparation_is_idempotent_and_format_independent(port in any::<u16>(), timeout in 1u64..500, entries in 1usize..1000, retries in 0u32..8, separator in prop::sample::select(vec!["/","::","|"])) {
         let mut value = raw();
-        value["proxy"]["listen"]["port"] = json!(port);
-        value["proxy"]["separator"] = json!(separator);
+        value["kuguri"]["listen"]["port"] = json!(port);
+        value["kuguri"]["separator"] = json!(separator);
         value["backends"][0]["timeout"] = json!({"seconds":timeout});
         value["backends"][0]["retry"] = json!({"max_retries":retries,"initial_backoff_ms":2,"max_backoff_ms":8,"budget_percent":20.0,"min_retries_per_sec":0});
         value["performance"] = json!({"coalesce_requests":true,"coalesce":{"max_entries":entries,"max_waiters":8,"timeout_seconds":30}});
@@ -231,10 +231,10 @@ fn configured_role_union_denies_and_filters_are_order_independent() {
             };
             let config = format!(
                 r#"
-[proxy]
+[kuguri]
 name = "policy-properties"
 tool_exposure = "{exposure}"
-[proxy.listen]
+[kuguri.listen]
 [auth]
 type = "jwt"
 issuer = "{issuer}"

@@ -29,10 +29,10 @@ fn config(backend_url: &str) -> ProxyConfig {
     // tests below still run this raw serde input through Proxy::from_config.
     toml::from_str(&format!(
         r#"
-        [proxy]
+        [kuguri]
         name = "redaction-test"
         instructions = "sentinel-instructions"
-        [proxy.listen]
+        [kuguri.listen]
         [auth]
         type = "bearer"
         tokens = ["sentinel-inbound-token"]
@@ -91,7 +91,7 @@ fn assert_redacted(text: &str) {
 
 #[test]
 fn parser_errors_and_cli_stderr_do_not_quote_config_source() {
-    let input = "[proxy]\nname = \"sentinel-inbound-token\" trailing-input\n";
+    let input = "[kuguri]\nname = \"sentinel-inbound-token\" trailing-input\n";
     let error = expect_failure(ProxyConfig::parse(input));
     for rendered in [format!("{error:#}"), format!("{error:?}")] {
         assert!(!rendered.contains("sentinel-inbound-token"));
@@ -100,7 +100,7 @@ fn parser_errors_and_cli_stderr_do_not_quote_config_source() {
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("proxy.toml");
     std::fs::write(&path, input).unwrap();
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
         .args(["--check", "--config"])
         .arg(path)
         .output()

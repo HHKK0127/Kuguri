@@ -34,9 +34,9 @@ async fn http_headers_reach_initialization_and_tool_calls() {
     });
     let config = kuguri::ProxyConfig::parse(&format!(
         r#"
-        [proxy]
+        [kuguri]
         name = "headers-test"
-        [proxy.listen]
+        [kuguri.listen]
         [[backends]]
         name = "api"
         transport = "http"

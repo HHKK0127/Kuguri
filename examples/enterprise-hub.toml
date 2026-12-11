@@ -6,13 +6,13 @@
 #
 # See: docs/architectures.md #1
 
-[proxy]
+[kuguri]
 name = "enterprise-hub"
 version = "1.0.0"
 separator = "/"
 instructions = "Enterprise MCP proxy. Tools are organized by namespace. Contact platform-team@corp.com for access."
 
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

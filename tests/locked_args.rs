@@ -199,10 +199,10 @@ impl Fixture {
 
         let config = kuguri::ProxyConfig::parse(&format!(
             r#"
-[proxy]
+[kuguri]
 name = "locked-args"
 tool_exposure = "{exposure}"
-[proxy.listen]
+[kuguri.listen]
 
 [[backends]]
 name = "api"

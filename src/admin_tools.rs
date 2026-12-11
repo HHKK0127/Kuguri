@@ -395,7 +395,7 @@ mod tests {
     }
 
     fn test_policy() -> crate::reload_policy::ReloadPolicy {
-        let config = ProxyConfig::parse("[proxy]\nname='test'\n[proxy.listen]\n[[backends]]\nname='test'\ntransport='stdio'\ncommand='echo'").unwrap();
+        let config = ProxyConfig::parse("[kuguri]\nname='test'\n[kuguri.listen]\n[[backends]]\nname='test'\ntransport='stdio'\ncommand='echo'").unwrap();
         crate::reload_policy::ReloadPolicy::new(&config)
     }
 
@@ -546,7 +546,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_config_tool_returns_snapshot() {
-        let config_text = "[proxy]\nname = \"test\"\n".to_string();
+        let config_text = "[kuguri]\nname = \"test\"\n".to_string();
         let proxy = make_test_proxy().await;
         let state = AdminToolState {
             admin_state: make_admin_state(),
@@ -583,7 +583,7 @@ mod tests {
             McpResponse::CallTool(result) => {
                 let text = result.all_text();
                 assert!(
-                    text.contains("[proxy]"),
+                    text.contains("[kuguri]"),
                     "config tool should return the config snapshot, got: {text}"
                 );
             }

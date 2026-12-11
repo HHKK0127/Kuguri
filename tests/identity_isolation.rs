@@ -122,9 +122,9 @@ async fn fixture() -> Fixture {
     let private = counting_backend(private_calls.clone()).await;
     let config = kuguri::ProxyConfig::parse(&format!(
         r#"
-[proxy]
+[kuguri]
 name = "identity"
-[proxy.listen]
+[kuguri.listen]
 [performance]
 coalesce_requests = true
 
@@ -194,9 +194,9 @@ async fn principal_scope_keeps_cached_responses_per_caller() {
 fn principal_scope_requires_authentication() {
     let err = kuguri::ProxyConfig::parse(
         r#"
-[proxy]
+[kuguri]
 name = "identity"
-[proxy.listen]
+[kuguri.listen]
 [[backends]]
 name = "private"
 default_effect = "read"

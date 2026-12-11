@@ -16,9 +16,9 @@
 //!
 //! <!-- doc-config: complete features=none -->
 //! ```toml
-//! [proxy]                    # Core settings
+//! [kuguri]                    # Core settings
 //! name = "my-proxy"
-//! [proxy.listen]
+//! [kuguri.listen]
 //! host = "127.0.0.1"
 //! port = 8080
 //! [[backends]]               # Backend MCP server
@@ -51,7 +51,7 @@
 //!
 //! <!-- doc-config: fragment=tests/fixtures/documentation/backend.toml features=discovery import=tests/fixtures/documentation/import.mcp.json -->
 //! ```toml
-//! [proxy]
+//! [kuguri]
 //! name = "my-proxy"              # Proxy name in MCP server info
 //! version = "1.0.0"              # Version string (default: "0.1.0")
 //! separator = "/"                # Namespace separator (default: "/")
@@ -61,11 +61,11 @@
 //! shutdown_timeout_seconds = 30  # Graceful shutdown timeout
 //! import_backends = ".mcp.json"  # Import backends from Claude/Cursor config
 //!
-//! [proxy.listen]
+//! [kuguri.listen]
 //! host = "0.0.0.0"
 //! port = 8080
 //!
-//! [proxy.rate_limit]             # Global rate limit (all backends)
+//! [kuguri.rate_limit]             # Global rate limit (all backends)
 //! requests = 1000
 //! period_seconds = 1
 //! ```
@@ -409,7 +409,12 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProxyConfig {
-    /// Core proxy settings (name, version, listen address).
+    /// Core gateway settings (name, version, listen address).
+    ///
+    /// Renamed to `kuguri` in v0.2. The Rust field keeps its old name in this
+    /// commit so the serde rename can be reviewed on its own; a follow-up
+    /// renames the field.
+    #[serde(rename = "kuguri")]
     pub proxy: ProxySettings,
     /// Backend MCP servers to proxy.
     #[serde(default)]
@@ -1906,6 +1911,7 @@ impl ProxyConfig {
     // Parser errors can include entire source lines or rejected string values.
     // Keep positions, but never retain the original error in the anyhow chain.
     fn deserialize_toml(input: &str) -> Result<Self> {
+        reject_legacy_sections(input)?;
         toml::from_str(input).map_err(|error: toml::de::Error| {
             let position = error
                 .span()
@@ -1917,6 +1923,7 @@ impl ProxyConfig {
 
     #[cfg(feature = "yaml")]
     fn deserialize_yaml(input: &str) -> Result<Self> {
+        reject_legacy_sections(input)?;
         yaml_serde::from_str(input).map_err(|error: yaml_serde::Error| {
             // Preserve useful error categories without quoting the field name
             // or rejected value (either may be supplied by the input).
@@ -2069,9 +2076,9 @@ impl ProxyConfig {
     /// use kuguri::ProxyConfig;
     ///
     /// let config = ProxyConfig::parse(r#"
-    ///     [proxy]
+    ///     [kuguri]
     ///     name = "my-proxy"
-    ///     [proxy.listen]
+    ///     [kuguri.listen]
     ///
     ///     [[backends]]
     ///     name = "echo"
@@ -2587,9 +2594,9 @@ impl ProxyConfig {
     /// use kuguri::config::ProxyConfig;
     ///
     /// let toml = r#"
-    /// [proxy]
+    /// [kuguri]
     /// name = "test"
-    /// [proxy.listen]
+    /// [kuguri.listen]
     ///
     /// [[backends]]
     /// name = "svc"
@@ -2699,9 +2706,9 @@ mod tests {
     #[test]
     fn rbac_configuration_rejects_incomplete_and_ambiguous_policies() {
         let base = r#"
-[proxy]
+[kuguri]
 name = "rbac-validation"
-[proxy.listen]
+[kuguri.listen]
 [security]
 admin_token = "fixture-admin"
 [[backends]]
@@ -2770,9 +2777,9 @@ jwks_uri = "https://issuer.example.test/keys"
 
     fn minimal_config() -> &'static str {
         r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -2783,7 +2790,7 @@ jwks_uri = "https://issuer.example.test/keys"
 
     fn wasm_config(backend: &str) -> String {
         format!(
-            "[proxy]\nname = 'test'\n[proxy.listen]\n[[backends]]\nname = 'sandboxed'\n{backend}"
+            "[kuguri]\nname = 'test'\n[kuguri.listen]\n[[backends]]\nname = 'sandboxed'\n{backend}"
         )
     }
 
@@ -2861,7 +2868,7 @@ jwks_uri = "https://issuer.example.test/keys"
 
     #[test]
     fn reject_invalid_resilience_builder_config() {
-        let base = "[proxy]\nname = 'test'\n[proxy.listen]\n[[backends]]\nname = 'api'\ntransport = 'http'\nurl = 'http://localhost:1'\n";
+        let base = "[kuguri]\nname = 'test'\n[kuguri.listen]\n[[backends]]\nname = 'api'\ntransport = 'http'\nurl = 'http://localhost:1'\n";
         for extra in [
             "[backends.circuit_breaker]\nminimum_calls = 0",
             "[backends.circuit_breaker]\nfailure_rate_threshold = nan",
@@ -2892,14 +2899,14 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_full_config() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "full-gw"
         version = "2.0.0"
         separator = "."
         shutdown_timeout_seconds = 60
         hot_reload = true
         instructions = "A test proxy"
-        [proxy.listen]
+        [kuguri.listen]
         host = "0.0.0.0"
         port = 9090
 
@@ -3016,9 +3023,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_bearer_auth() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "auth-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -3043,9 +3050,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_jwt_auth_with_rbac() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "jwt-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -3103,9 +3110,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_no_backends() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "empty"
-        [proxy.listen]
+        [kuguri.listen]
         "#;
 
         let err = ProxyConfig::parse(toml).unwrap_err();
@@ -3118,9 +3125,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_stdio_without_command() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "broken"
@@ -3137,9 +3144,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_http_without_url() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "broken"
@@ -3156,9 +3163,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_invalid_circuit_breaker_threshold() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3179,9 +3186,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_zero_rate_limit() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3202,9 +3209,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_zero_concurrency() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3225,9 +3232,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_expose_and_hide_tools() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3247,9 +3254,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_expose_and_hide_resources() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3269,9 +3276,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_expose_and_hide_prompts() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3298,9 +3305,9 @@ jwks_uri = "https://issuer.example.test/keys"
         unsafe { std::env::set_var("MCP_GW_TEST_TOKEN", "secret-123") };
 
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "env-test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3330,7 +3337,7 @@ jwks_uri = "https://issuer.example.test/keys"
 
     #[test]
     fn reject_invalid_or_unsupported_headers() {
-        let base = "[proxy]\nname = 'test'\n[proxy.listen]\n[[backends]]\nname = 'api'\ntransport = 'http'\nurl = 'http://localhost:1'\n";
+        let base = "[kuguri]\nname = 'test'\n[kuguri.listen]\n[[backends]]\nname = 'api'\ntransport = 'http'\nurl = 'http://localhost:1'\n";
         for extra in [
             "headres = {}",
             "[backends.headers]\n'bad name' = 'value'",
@@ -3342,16 +3349,16 @@ jwks_uri = "https://issuer.example.test/keys"
                 "accepted: {extra}"
             );
         }
-        let stdio = "[proxy]\nname = 'test'\n[proxy.listen]\n[[backends]]\nname = 'local'\ntransport = 'stdio'\ncommand = 'echo'\nheaders = { X = 'value' }";
+        let stdio = "[kuguri]\nname = 'test'\n[kuguri.listen]\n[[backends]]\nname = 'local'\ntransport = 'stdio'\ncommand = 'echo'\nheaders = { X = 'value' }";
         assert!(ProxyConfig::parse(stdio).is_err());
     }
 
     #[test]
     fn test_parse_backend_headers() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "hdr-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "signoz"
@@ -3372,9 +3379,9 @@ jwks_uri = "https://issuer.example.test/keys"
         // backends without a headers block default to empty
         let empty = ProxyConfig::parse(
             r#"
-        [proxy]
+        [kuguri]
         name = "g"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "db"
@@ -3390,9 +3397,9 @@ jwks_uri = "https://issuer.example.test/keys"
     fn test_resolve_headers_env_var() {
         unsafe { std::env::set_var("MCP_GW_TEST_HEADER", "resolved-value") };
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "hdr-env-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "signoz"
@@ -3417,9 +3424,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_bearer_token_with_forwarding_disabled() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "token-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "github"
@@ -3449,9 +3456,9 @@ jwks_uri = "https://issuer.example.test/keys"
         unsafe { std::env::set_var("MCP_GW_TEST_BEARER", "resolved-token") };
 
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "env-token"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -3474,9 +3481,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_outlier_detection() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "od-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "flaky"
@@ -3504,9 +3511,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_outlier_detection_defaults() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "od-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "flaky"
@@ -3530,9 +3537,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_mirror_config() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "mirror-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -3556,9 +3563,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_mirror_percent_defaults_to_100() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "mirror-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -3579,9 +3586,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_mirror_unknown_backend() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api-v2"
@@ -3600,9 +3607,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_mirror_percent_over_100() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "primary"
@@ -3626,9 +3633,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_canary_weight_over_100() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "primary"
@@ -3652,9 +3659,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_mirror_self() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -3673,9 +3680,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_hedging_config() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "hedge-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -3699,9 +3706,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_hedging_defaults() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "hedge-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -3727,9 +3734,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_build_filter_allowlist() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "filter"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3752,9 +3759,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_build_filter_denylist() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "filter"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -3776,9 +3783,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_inject_args() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "inject-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "db"
@@ -3836,9 +3843,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_validate_rejects_duplicate_backend_names() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -3861,10 +3868,10 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_validate_global_rate_limit_zero_requests() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
-        [proxy.rate_limit]
+        [kuguri.listen]
+        [kuguri.rate_limit]
         requests = 0
 
         [[backends]]
@@ -3881,9 +3888,9 @@ jwks_uri = "https://issuer.example.test/keys"
         // JWT auth without security.admin_token must be rejected: the admin
         // credential requirement for JWT/OAuth remains explicit.
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "jwt-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -3908,9 +3915,9 @@ jwks_uri = "https://issuer.example.test/keys"
     fn test_validate_jwt_with_admin_token_ok() {
         // Same config with an explicit admin_token validates successfully.
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "jwt-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -3934,9 +3941,9 @@ jwks_uri = "https://issuer.example.test/keys"
         // OAuth (JWT-validation strategy, so credentials aren't required) without
         // admin_token must also be rejected.
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "oauth-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -3958,10 +3965,10 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_global_rate_limit() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
-        [proxy.rate_limit]
+        [kuguri.listen]
+        [kuguri.rate_limit]
         requests = 500
         period_seconds = 1
 
@@ -4087,9 +4094,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_config_parse_regex_filter() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "regex-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -4112,9 +4119,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_param_overrides() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "override-gw"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "fs"
@@ -4142,9 +4149,9 @@ jwks_uri = "https://issuer.example.test/keys"
     fn locked_config(extra: &str) -> anyhow::Result<ProxyConfig> {
         ProxyConfig::parse(&format!(
             r#"
-            [proxy]
+            [kuguri]
             name = "locks"
-            [proxy.listen]
+            [kuguri.listen]
 
             [[backends]]
             name = "db"
@@ -4317,9 +4324,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_param_override_empty_tool() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "fs"
@@ -4341,9 +4348,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_param_override_duplicate_tool() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "fs"
@@ -4369,9 +4376,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_param_override_hide_and_rename_same_param() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "fs"
@@ -4394,9 +4401,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_reject_param_override_duplicate_rename_target() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "bad"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "fs"
@@ -4417,7 +4424,7 @@ jwks_uri = "https://issuer.example.test/keys"
 
     #[test]
     fn retry_limits_reject_invalid_percentages_attempts_and_planned_wait() {
-        let base = "[proxy]\nname='retry-validation'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n[backends.retry]\n";
+        let base = "[kuguri]\nname='retry-validation'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n[backends.retry]\n";
         for (values, message) in [
             ("budget_percent=nan", "budget_percent"),
             ("budget_percent=inf", "budget_percent"),
@@ -4454,7 +4461,7 @@ jwks_uri = "https://issuer.example.test/keys"
 
     #[test]
     fn cache_capacity_and_explicit_generation_must_be_valid() {
-        let base = "[proxy]\nname='cache-validation'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n";
+        let base = "[kuguri]\nname='cache-validation'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n";
         assert!(
             ProxyConfig::parse(&format!("{base}[backends.cache]\nmax_entries=0"))
                 .unwrap_err()
@@ -4482,9 +4489,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_cache_backend_redis_requires_url() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
         [cache]
         backend = "redis"
 
@@ -4500,9 +4507,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_cache_backend_unknown_rejected() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
         [cache]
         backend = "memcached"
 
@@ -4516,9 +4523,9 @@ jwks_uri = "https://issuer.example.test/keys"
     }
 
     const REDIS_CACHE_CONFIG: &str = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
         [cache]
         backend = "redis"
         url = "redis://localhost:6379"
@@ -4550,9 +4557,9 @@ jwks_uri = "https://issuer.example.test/keys"
     }
 
     const SQLITE_CACHE_CONFIG: &str = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
         [cache]
         backend = "sqlite"
         url = "cache.db"
@@ -4583,9 +4590,9 @@ jwks_uri = "https://issuer.example.test/keys"
 
     #[cfg(not(feature = "websocket"))]
     const WEBSOCKET_BACKEND_CONFIG: &str = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "ws"
@@ -4604,9 +4611,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_bearer_scoped_tokens() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "scoped"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4645,7 +4652,7 @@ jwks_uri = "https://issuer.example.test/keys"
     fn scoped_token_regex_entries_are_rejected() {
         for field in ["allow_tools", "deny_tools"] {
             let toml = format!(
-                "[proxy]\nname = \"scoped\"\n[proxy.listen]\n\n[[backends]]\nname = \"echo\"\ntransport = \"stdio\"\ncommand = \"echo\"\n\n[auth]\ntype = \"bearer\"\n[[auth.scoped_tokens]]\ntoken = \"t\"\n{field} = [\"re:^echo/.*\"]\n"
+                "[kuguri]\nname = \"scoped\"\n[kuguri.listen]\n\n[[backends]]\nname = \"echo\"\ntransport = \"stdio\"\ncommand = \"echo\"\n\n[auth]\ntype = \"bearer\"\n[[auth.scoped_tokens]]\ntoken = \"t\"\n{field} = [\"re:^echo/.*\"]\n"
             );
             let err = ProxyConfig::parse(&toml).unwrap_err();
             assert!(
@@ -4659,9 +4666,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_bearer_mixed_tokens() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "mixed"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4694,9 +4701,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_bearer_empty_tokens_rejected() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "empty"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4717,9 +4724,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_bearer_duplicate_across_lists_rejected() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "dup"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4745,9 +4752,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_bearer_allow_and_deny_rejected() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "both"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4774,9 +4781,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_websocket_transport() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "ws-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "ws-backend"
@@ -4798,9 +4805,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_websocket_transport_requires_url() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "ws-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "ws-backend"
@@ -4819,9 +4826,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_websocket_with_bearer_token() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "ws-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "ws-backend"
@@ -4847,10 +4854,10 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_tool_discovery_enabled() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "discovery"
         tool_discovery = true
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4866,9 +4873,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_oauth_config() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "oauth-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4904,9 +4911,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_oauth_with_introspection() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "oauth-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4944,9 +4951,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_oauth_introspection_requires_credentials() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "oauth-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -4971,9 +4978,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_oauth_with_overrides() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "oauth-proxy"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -5022,9 +5029,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_check_env_vars_warns_on_unset() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "env-check"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -5065,9 +5072,9 @@ jwks_uri = "https://issuer.example.test/keys"
         unsafe { std::env::set_var("MCP_CHECK_TEST_VAR", "value") };
 
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "env-check"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -5087,9 +5094,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_check_env_vars_no_warnings_for_literals() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "env-check"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -5107,9 +5114,9 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_check_env_vars_oauth_client_secret() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "oauth-check"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "svc"
@@ -5139,7 +5146,7 @@ jwks_uri = "https://issuer.example.test/keys"
     #[test]
     fn test_parse_yaml_config() {
         let yaml = r#"
-proxy:
+kuguri:
   name: yaml-proxy
   listen:
     host: "127.0.0.1"
@@ -5159,7 +5166,7 @@ backends:
     #[test]
     fn test_parse_yaml_with_auth() {
         let yaml = r#"
-proxy:
+kuguri:
   name: auth-proxy
   listen:
     host: "127.0.0.1"
@@ -5187,7 +5194,7 @@ auth:
     #[test]
     fn test_parse_yaml_with_middleware() {
         let yaml = r#"
-proxy:
+kuguri:
   name: mw-proxy
   listen:
     host: "127.0.0.1"
@@ -5222,7 +5229,7 @@ backends:
     fn yaml_round_trip_preserves_auth_headers_and_middleware() {
         let original = ProxyConfig::parse_yaml(
             r#"
-proxy:
+kuguri:
   name: yaml-round-trip
   listen: {}
 auth:
@@ -5256,7 +5263,7 @@ backends:
     #[test]
     fn yaml_file_extensions_load_through_the_config_loader() {
         let dir = tempfile::tempdir().unwrap();
-        let content = "proxy: {name: yaml-file, listen: {}}\nbackends:\n  - {name: api, transport: http, url: 'http://localhost:8080'}\n";
+        let content = "kuguri: {name: yaml-file, listen: {}}\nbackends:\n  - {name: api, transport: http, url: 'http://localhost:8080'}\n";
         for extension in ["yaml", "yml"] {
             let path = dir.path().join(format!("proxy.{extension}"));
             std::fs::write(&path, content).unwrap();
@@ -5273,9 +5280,9 @@ backends:
     #[cfg(feature = "yaml")]
     #[test]
     fn yaml_rejects_malformed_duplicate_and_unknown_backend_fields() {
-        let malformed = ProxyConfig::parse_yaml("proxy: [unterminated").unwrap_err();
+        let malformed = ProxyConfig::parse_yaml("kuguri: [unterminated").unwrap_err();
         assert!(format!("{malformed:#}").contains("parsing YAML config"));
-        let prefix = "proxy: {name: invalid-yaml, listen: {}}\nbackends:\n  - name: api\n    transport: http\n    url: 'http://localhost:8080'\n";
+        let prefix = "kuguri: {name: invalid-yaml, listen: {}}\nbackends:\n  - name: api\n    transport: http\n    url: 'http://localhost:8080'\n";
         for (suffix, expected) in [
             ("    name: duplicate\n", "duplicate field"),
             ("    typo: value\n", "unknown field"),
@@ -5348,9 +5355,9 @@ backends:
     #[test]
     fn test_priority_defaults_to_zero() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -5365,9 +5372,9 @@ backends:
     #[test]
     fn test_priority_parsed_from_config() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -5398,9 +5405,9 @@ backends:
     #[test]
     fn rejects_backend_names_containing_double_underscore() {
         let config = r#"
-[proxy]
+[kuguri]
 name = "ns-check"
-[proxy.listen]
+[kuguri.listen]
 [[backends]]
 name = "a__b"
 transport = "http"
@@ -5410,4 +5417,29 @@ url = "http://127.0.0.1:9999/"
         assert!(error.contains("__"), "error names the sequence: {error}");
         assert!(error.contains("a-b"), "error suggests a replacement: {error}");
     }
+}
+
+/// `[kuguri]` and `proxy.*` were renamed to `[kuguri]` in v0.2.
+///
+/// `deny_unknown_fields` would only report `unknown field 'proxy'`, which is
+/// not a migration. Detect the old spelling in the raw text first so `--check`
+/// can print the exact edit (spec v0.6, Phase 1).
+fn reject_legacy_sections(input: &str) -> Result<()> {
+    for line in input.lines() {
+        let line = line.trim_start();
+        let legacy = line.starts_with("[proxy]")
+            || line.starts_with("[proxy.")
+            || line.starts_with("proxy.")
+            || line.starts_with("proxy =")
+            || line.starts_with("proxy=")
+            || line.starts_with("proxy:");
+        if legacy {
+            anyhow::bail!(
+                "`[proxy]` is now `[kuguri]` (v0.1 -> v0.2).\n  \
+                 sed -i 's/^\\[proxy/[kuguri/; s/^\\[kuguri\\./[kuguri./' kuguri.toml\n  \
+                 YAML: rename `proxy:` to `kuguri:`; dotted keys `proxy.x` to `kuguri.x`."
+            );
+        }
+    }
+    Ok(())
 }

@@ -63,7 +63,7 @@ async fn configured_competing_failures_eject_exactly_one_backend_and_preserve_rp
         counts.push(calls);
     }
     let mut config = String::from(
-        "[proxy]\nname='outlier-runtime'\n[proxy.listen]\n[auth]\ntype='bearer'\ntokens=['data']\n",
+        "[kuguri]\nname='outlier-runtime'\n[kuguri.listen]\n[auth]\ntype='bearer'\ntokens=['data']\n",
     );
     for (name, server) in ["one", "two"].into_iter().zip(&servers) {
         config.push_str(&format!("[[backends]]\nname='{name}'\ntransport='http'\nurl='{}'\n[backends.outlier_detection]\nconsecutive_errors=1\nbase_ejection_seconds=3600\nmax_ejection_percent=50\n", server.url));

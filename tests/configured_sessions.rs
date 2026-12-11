@@ -17,10 +17,10 @@ async fn contract(kind: &str, executable: bool, search: bool) {
     let exposure = if search { "search" } else { "direct" };
     let config = format!(
         r#"
-[proxy]
+[kuguri]
 name = "configured-session-contract"
 tool_exposure = "{exposure}"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = {port}
 [auth]
@@ -152,11 +152,11 @@ async fn cli_oauth_introspection_completes_a_session_with_verified_audience() {
     let port = reservation.local_addr().unwrap().port();
     let config = format!(
         r#"
-[proxy]
+[kuguri]
 name = "configured-oauth-contract"
 [security]
 admin_token = "manager"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = {port}
 [auth]

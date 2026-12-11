@@ -12,17 +12,17 @@ const REDACTED: &str = "[REDACTED]";
 // These paths identify diagnostic leaves, not whole configuration structs.
 // `[]` visits records in arrays; unknown children of those records stay private.
 const PUBLIC_PATHS: &[&str] = &[
-    "proxy.name",
-    "proxy.version",
-    "proxy.separator",
-    "proxy.listen.host",
-    "proxy.listen.port",
-    "proxy.shutdown_timeout_seconds",
-    "proxy.hot_reload",
-    "proxy.rate_limit.requests",
-    "proxy.rate_limit.period_seconds",
-    "proxy.tool_discovery",
-    "proxy.tool_exposure",
+    "kuguri.name",
+    "kuguri.version",
+    "kuguri.separator",
+    "kuguri.listen.host",
+    "kuguri.listen.port",
+    "kuguri.shutdown_timeout_seconds",
+    "kuguri.hot_reload",
+    "kuguri.rate_limit.requests",
+    "kuguri.rate_limit.period_seconds",
+    "kuguri.tool_discovery",
+    "kuguri.tool_exposure",
     "auth.type",
     "auth.token_validation",
     "auth.required_scopes",
@@ -178,14 +178,14 @@ mod tests {
     fn new_fields_and_arbitrary_maps_are_redacted_by_default() {
         let input = serde_json::json!({
             "future_secret": {"innocent": "sentinel-future-root"},
-            "proxy.name": "sentinel-dotted-field",
+            "kuguri.name": "sentinel-dotted-field",
             "backends[].name": "sentinel-array-field",
-            "proxy": {"name": "diagnostics", "future": "sentinel-future-proxy"},
+            "kuguri": {"name": "diagnostics", "future": "sentinel-future-proxy"},
             "backends": [{"name": "api", "future": "sentinel-future-backend",
                 "headers": {"ordinary": "sentinel-header"}}],
         });
         let view = project(&input, "");
-        assert_eq!(view["proxy"]["name"], "diagnostics");
+        assert_eq!(view["kuguri"]["name"], "diagnostics");
         assert_eq!(view["backends"][0]["name"], "api");
         let text = serde_json::to_string(&view).unwrap();
         assert!(!text.contains("sentinel-"));
@@ -195,14 +195,14 @@ mod tests {
 
     #[test]
     fn public_leaves_cannot_accidentally_expose_new_nested_fields() {
-        let view = project(&serde_json::json!({"credential": "sentinel"}), "proxy.name");
+        let view = project(&serde_json::json!({"credential": "sentinel"}), "kuguri.name");
         assert_eq!(view, REDACTED);
     }
 
     #[test]
     fn oauth_and_jwt_credentials_and_urls_are_never_diagnostic_fields() {
         let mut config = ProxyConfig::parse(
-            "[proxy]\nname = 'diagnostics'\n[proxy.listen]\n\
+            "[kuguri]\nname = 'diagnostics'\n[kuguri.listen]\n\
              [[backends]]\nname = 'local'\ntransport = 'stdio'\ncommand = 'sentinel-command'\n",
         )
         .unwrap();

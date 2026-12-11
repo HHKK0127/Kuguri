@@ -22,9 +22,9 @@ const TOKEN: &str = "wasm-token";
 fn config(dir: &Path, extra: &str) -> String {
     format!(
         r#"
-[proxy]
+[kuguri]
 name = "wasm-e2e"
-[proxy.listen]
+[kuguri.listen]
 [auth]
 type = "bearer"
 tokens = ["{TOKEN}"]

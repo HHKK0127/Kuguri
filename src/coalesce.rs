@@ -999,7 +999,7 @@ mod lifecycle_tests {
 
     #[test]
     fn configured_limits_are_validated_and_old_configs_keep_defaults() {
-        let base = "[proxy]\nname='coalescing-test'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='http'\nurl='http://localhost:1'\n";
+        let base = "[kuguri]\nname='coalescing-test'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='http'\nurl='http://localhost:1'\n";
         let defaults = crate::ProxyConfig::parse(base).unwrap();
         assert!(!defaults.performance.coalesce_requests);
         assert_eq!(defaults.performance.coalesce.max_entries, 1024);

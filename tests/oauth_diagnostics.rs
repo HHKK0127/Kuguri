@@ -148,9 +148,9 @@ async fn oauth_startup_discovery_and_introspection_diagnostics_are_private() {
         };
         let config = kuguri::ProxyConfig::parse(&format!(
             r#"
-            [proxy]
+            [kuguri]
             name = "oauth-diagnostics"
-            [proxy.listen]
+            [kuguri.listen]
             [[backends]]
             name = "fixture"
             transport = "http"

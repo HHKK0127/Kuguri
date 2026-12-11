@@ -125,9 +125,9 @@ async fn exercise_cli(json_logs: bool, audit: bool, access: bool, tracing: bool)
         &path,
         format!(
             r#"
-[proxy]
+[kuguri]
 name = "logging-test"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = {port}
 [auth]
@@ -156,7 +156,7 @@ X-API-Key = "{HEADER}"
     )
     .unwrap();
     drop(reservation);
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"))
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
         .arg("--config")
         .arg(&path)
         // The CLI is configured by observability, not an inherited RUST_LOG.

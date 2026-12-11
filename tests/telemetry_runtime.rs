@@ -47,7 +47,7 @@ async fn backend() -> http::Server {
 }
 fn config(url: &str, namespace: &str, metrics: bool) -> String {
     format!(
-        "[proxy]\nname='telemetry'\n[proxy.listen]\n[auth]\ntype='bearer'\ntokens=['{PRIVATE}']\n[security]\nadmin_token='manager'\n[observability]\naudit=true\nlog_level='warn'\n[observability.access_log]\nenabled=true\n[observability.metrics]\nenabled={metrics}\n[[backends]]\nname='{namespace}'\ntransport='http'\nurl='{url}'\nhide_tools=['blocked']\n"
+        "[kuguri]\nname='telemetry'\n[kuguri.listen]\n[auth]\ntype='bearer'\ntokens=['{PRIVATE}']\n[security]\nadmin_token='manager'\n[observability]\naudit=true\nlog_level='warn'\n[observability.access_log]\nenabled=true\n[observability.metrics]\nenabled={metrics}\n[[backends]]\nname='{namespace}'\ntransport='http'\nurl='{url}'\nhide_tools=['blocked']\n"
     )
 }
 async fn exercise(url: &str, namespace: &str) {
@@ -214,8 +214,8 @@ mod traces {
         let config = format!(
             "{}\n[observability.tracing]\nenabled=true\nendpoint='{}/v1/traces'\nservice_name='cli-telemetry'\n",
             config(&backend.url, "api", false).replacen(
-                "[proxy.listen]",
-                &format!("[proxy.listen]\nport={port}"),
+                "[kuguri.listen]",
+                &format!("[kuguri.listen]\nport={port}"),
                 1
             ),
             collector.url

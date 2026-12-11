@@ -73,11 +73,11 @@ Requires Rust 1.90+. Linux and WSL; Windows is out of scope for v0.1.
 `kuguri.toml`:
 
 ```toml
-[proxy]
+[kuguri]
 name = "local"
 separator = "/"          # Phase 1 changes this to "__"
 
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8081
 
@@ -236,11 +236,11 @@ Rust 1.90 以上。Linux と WSL が対象で、Windows は v0.1 では範囲外
 `kuguri.toml`:
 
 ```toml
-[proxy]
+[kuguri]
 name = "local"
 separator = "/"          # Phase 1 で "__" に変わります
 
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8081
 

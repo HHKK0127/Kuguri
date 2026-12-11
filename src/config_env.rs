@@ -220,9 +220,9 @@ mod tests {
     fn config() -> ProxyConfig {
         toml::from_str(
             r#"
-[proxy]
+[kuguri]
 name = "env-test"
-[proxy.listen]
+[kuguri.listen]
 [security]
 admin_token = "${ADMIN}"
 [auth]

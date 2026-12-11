@@ -97,11 +97,11 @@ allow_tools = ["api{separator}ping", "proxy{separator}call_tool"]
         };
         let config = format!(
             r#"
-[proxy]
+[kuguri]
 name = "management-test"
 separator = "{separator}"
 {search}
-[proxy.listen]
+[kuguri.listen]
 {bearer}
 {admin_config}
 [performance]
@@ -663,9 +663,9 @@ async fn admin_authentication_is_independent_of_oauth_validation() {
         serve(HttpTransport::new(capabilities(Arc::new(AtomicUsize::new(0)))).into_router()).await;
     let config = kuguri::ProxyConfig::parse(&format!(
         r#"
-[proxy]
+[kuguri]
 name = "oauth-management-test"
-[proxy.listen]
+[kuguri.listen]
 [security]
 admin_token = "manager"
 [auth]

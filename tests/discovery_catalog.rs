@@ -174,12 +174,12 @@ async fn fixture(sep: &str, exposure: &str, extra: &str) -> Fixture {
     let db = single_tool_backend("select", "Run a database query").await;
     let config = kuguri::ProxyConfig::parse(&format!(
         r#"
-[proxy]
+[kuguri]
 name = "discovery"
 separator = "{sep}"
 tool_exposure = "{exposure}"
 tool_discovery = true
-[proxy.listen]
+[kuguri.listen]
 {extra}
 
 [[backends]]

@@ -18,7 +18,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-const BASE: &str = "[proxy]\nname='documentation'\n[proxy.listen]\n";
+const BASE: &str = "[kuguri]\nname='documentation'\n[kuguri.listen]\n";
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).into()
 }
@@ -109,7 +109,7 @@ async fn check(label: &str, text: &str) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("proxy.toml");
     std::fs::write(&path, text).unwrap();
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"));
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"));
     command.args(["--config", path.to_str().unwrap(), "--check"]);
     for name in vars {
         command.env(
@@ -190,7 +190,7 @@ async fn documented_configs_pass_real_cli_preparation() {
             assert!(!snippet.fragment || file == root().join("README.md"));
             let text = if snippet.fragment {
                 assert!(
-                    value.get("proxy").is_none(),
+                    value.get("kuguri").is_none(),
                     "fragment duplicates the shared base"
                 );
                 if value.get("backends").is_none() {
@@ -218,8 +218,10 @@ async fn documented_configs_pass_real_cli_preparation() {
         .await;
         count += 1;
     }
+    // The v0.1 README documents the gateway, not every upstream feature, so
+    // the inventory baseline is lower than the upstream one.
     assert!(
-        count >= 40,
+        count >= 30,
         "documentation inventory unexpectedly shrank: {count}"
     );
     eprintln!("checked {count} documented configurations/fragments through the CLI");
@@ -241,15 +243,51 @@ fn readme_config(auth_type: Option<&str>) -> kuguri::ProxyConfig {
                 }
                 None => {
                     value
-                        .get("proxy")
+                        .get("kuguri")
                         .and_then(|v| v.get("name"))
                         .and_then(toml::Value::as_str)
-                        == Some("my-proxy")
+                        == Some("local")
                 }
             }
         })
         .expect("README workflow config");
     kuguri::ProxyConfig::parse(&snippet.text).unwrap()
+}
+/// A JWT configuration independent of the README: the README documents the
+/// quickstart, not every auth mode.
+fn jwt_config() -> kuguri::ProxyConfig {
+    kuguri::ProxyConfig::parse(
+        r#"
+[kuguri]
+name = "docs-jwt"
+[kuguri.listen]
+[security]
+admin_token = "${ADMIN_TOKEN}"
+[auth]
+type = "jwt"
+issuer = "https://issuer.example.test"
+audience = "https://resource.example.test/mcp"
+jwks_uri = "https://issuer.example.test/keys"
+
+[[auth.roles]]
+name = "reader"
+allow_tools = ["files/read_file", "files/list_directory"]
+
+[[auth.roles]]
+name = "admin"
+
+[auth.role_mapping]
+claim = "scope"
+mapping = { "mcp:read" = "reader", "mcp:admin" = "admin" }
+default_deny = true
+
+[[backends]]
+name = "files"
+transport = "stdio"
+command = "echo"
+"#,
+    )
+    .unwrap()
 }
 fn port(config: &mut kuguri::ProxyConfig) -> u16 {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -257,7 +295,7 @@ fn port(config: &mut kuguri::ProxyConfig) -> u16 {
     config.proxy.listen.port = port;
     port
 }
-async fn assert_echo(session: &Session, backend: &Backend) {
+async fn assert_echo(session: &Session, backend: &Backend, prefix: &str) {
     let listed = session.rpc("tools/list", json!({})).await;
     let mut names: Vec<_> = success(&listed)["tools"]
         .as_array()
@@ -266,10 +304,12 @@ async fn assert_echo(session: &Session, backend: &Backend) {
         .map(|t| t["name"].as_str().unwrap())
         .collect();
     names.sort_unstable();
-    assert_eq!(names, ["files/blocked", "files/echo"]);
+    let blocked = format!("{prefix}/blocked");
+    let echo = format!("{prefix}/echo");
+    assert_eq!(names, [blocked.as_str(), echo.as_str()]);
     assert!(backend.calls().is_empty());
     let reply = session
-        .call("files/echo", json!({"documented":"workflow"}))
+        .call(&echo, json!({"documented":"workflow"}))
         .await;
     let content = &success(&reply)["content"];
     assert_eq!(content.as_array().unwrap().len(), 1);
@@ -287,15 +327,27 @@ async fn assert_echo(session: &Session, backend: &Backend) {
 async fn readme_quickstart_completes_local_cli_session() {
     let backend = Backend::new("stdio").await;
     let mut config = readme_config(None);
-    // Preserve documented topology/config; substitute the external npm peer with a strict local peer.
+    // Preserve the documented name and topology; substitute the external peer
+    // with a strict local stdio peer. The README example is an HTTP backend,
+    // so the transport and its credentials are replaced too.
+    let prefix = config.backends[0].name.clone();
     let peer: kuguri::config::BackendConfig =
-        toml::from_str(&format!("name='files'\n{}", backend.config)).unwrap();
-    config.backends[0].command.clone_from(&peer.command);
-    config.backends[0].args.clone_from(&peer.args);
+        toml::from_str(&format!("name='peer'\n{}", backend.config)).unwrap();
+    config.backends[0].transport = peer.transport;
+    config.backends[0].command = peer.command;
+    config.backends[0].args = peer.args;
+    config.backends[0].url = None;
+    config.backends[0].bearer_token = None;
+    config.backends[0].headers.clear();
     let port = port(&mut config);
-    let mut app = App::cli(&toml::to_string(&config).unwrap(), port).await;
+    let mut app = App::cli_with_env(
+        &toml::to_string(&config).unwrap(),
+        port,
+        &[("KUGURI_ADMIN_TOKEN", "documentation-admin")],
+    )
+    .await;
     let session = Session::start(&app.url, "local-client").await;
-    assert_echo(&session, &backend).await;
+    assert_echo(&session, &backend, &prefix).await;
     let response = http::client()
         .get(format!("{}/admin/health", app.url))
         .send()
@@ -310,7 +362,7 @@ async fn readme_quickstart_completes_local_cli_session() {
 async fn readme_jwt_roles_and_management_are_separate() {
     let mut authority = oauth::Authority::new().await;
     let backend = Backend::new("stdio").await;
-    let mut config = readme_config(Some("jwt"));
+    let mut config = jwt_config();
     let kuguri::config::AuthConfig::Jwt {
         issuer,
         audience,
@@ -343,7 +395,7 @@ async fn readme_jwt_roles_and_management_are_separate() {
     claims["scope"] = json!("mcp:admin");
     let token = authority.jwt(&claims);
     let ordinary = Session::start(&app.url, &token).await;
-    assert_echo(&ordinary, &backend).await;
+    assert_echo(&ordinary, &backend, "files").await;
     for (token, status) in [
         (token.as_str(), reqwest::StatusCode::UNAUTHORIZED),
         ("documentation-admin", reqwest::StatusCode::OK),

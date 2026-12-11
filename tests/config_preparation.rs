@@ -9,7 +9,7 @@ use kuguri::{Proxy, ProxyBuilder, ProxyConfig};
 use serde_json::{Value, json};
 use std::time::Duration;
 
-const BASE: &str = "[proxy]\nname='preparation'\n[proxy.listen]\n[security]\nadmin_token='manager'\n[[backends]]\nname='first'\ntransport='stdio'\ncommand='touch'\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n";
+const BASE: &str = "[kuguri]\nname='preparation'\n[kuguri.listen]\n[security]\nadmin_token='manager'\n[[backends]]\nname='first'\ntransport='stdio'\ncommand='touch'\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n";
 
 fn cases() -> Vec<(&'static str, Value)> {
     vec![
@@ -74,7 +74,7 @@ fn rejected<T>(result: anyhow::Result<T>) -> String {
     }
 }
 async fn cli(path: &std::path::Path, check: bool) -> String {
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"));
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"));
     command.arg("--config").arg(path).kill_on_drop(true);
     if check {
         command.arg("--check");
@@ -147,8 +147,8 @@ async fn every_backend_error_matches_prepare_library_builder_and_cli_before_any_
 fn unknown_fields_rejected_in_json_toml_and_yaml_including_nested_policy_sections() {
     for pointer in [
         "",
-        "/proxy",
-        "/proxy/listen",
+        "/kuguri",
+        "/kuguri/listen",
         "/security",
         "/performance",
         "/performance/coalesce",
@@ -236,7 +236,7 @@ async fn management_validation_and_additions_reject_before_mutating_or_connectin
     )
     .await;
     let text = format!(
-        "[proxy]\nname='preparation'\n[proxy.listen]\n[security]\nadmin_token='manager'\n[[backends]]\nname='first'\ntransport='http'\nurl='{}'\n",
+        "[kuguri]\nname='preparation'\n[kuguri.listen]\n[security]\nadmin_token='manager'\n[[backends]]\nname='first'\ntransport='http'\nurl='{}'\n",
         backend.url
     );
     let mut app = app::App::embedded(&text).await;
@@ -300,7 +300,8 @@ async fn management_validation_and_additions_reject_before_mutating_or_connectin
     assert!(!response.text().await.unwrap().contains("sentinel-private"));
     assert!(!marker.exists());
     let listed = data.rpc("tools/list", json!({})).await;
-    assert_eq!(http::success(&listed)["tools"].as_array().unwrap().len(), 1);
+    let tools = http::success(&listed)["tools"].as_array().unwrap().clone();
+    assert_eq!(tools.len(), 1, "{tools:?}");
     assert_eq!(
         http::success(&data.call("first/ping", json!({})).await)["content"][0]["text"],
         "pong"
@@ -532,7 +533,7 @@ async fn enabled_features_are_checked_offline_consistently_for_this_binary() {
             value["auth"] = patch["auth"].clone();
         }
         if patch.get("discovery").is_some() {
-            value["proxy"]["tool_discovery"] = patch["discovery"].clone();
+            value["kuguri"]["tool_discovery"] = patch["discovery"].clone();
         }
         for field in ["tracing", "metrics"] {
             if patch.get(field).is_some() {
@@ -577,7 +578,7 @@ async fn yaml_files_fail_explicitly_before_effects_without_feature() {
     let dir = tempfile::tempdir().unwrap();
     let marker = dir.path().join("started");
     let path = dir.path().join("proxy.yaml");
-    std::fs::write(&path, format!("proxy:\n  name: feature-boundary\n  listen: {{}}\nbackends:\n  - name: first\n    transport: stdio\n    command: touch\n    args: ['{}']\n", marker.display())).unwrap();
+    std::fs::write(&path, format!("kuguri:\n  name: feature-boundary\n  listen: {{}}\nbackends:\n  - name: first\n    transport: stdio\n    command: touch\n    args: ['{}']\n", marker.display())).unwrap();
     for check in [true, false] {
         let error = cli(&path, check).await;
         assert!(
@@ -627,7 +628,7 @@ async fn invalid_listen_host_is_rejected_before_backend_work() {
         let mut candidate = config(&marker, &json!({}));
         candidate.proxy.listen.host = host.into();
         let expected = rejected(candidate.prepare());
-        assert!(expected.contains("proxy.listen.host"));
+        assert!(expected.contains("kuguri.listen.host"));
         std::fs::write(&path, toml::to_string(&candidate).unwrap()).unwrap();
         assert_eq!(rejected(Proxy::from_config(candidate).await), expected);
         let builder = ProxyBuilder::new("preparation")

@@ -126,10 +126,10 @@ async fn replica(backend: &Backend, name: &str) -> (App, u16) {
     let port = reservation.local_addr().unwrap().port();
     let config = format!(
         r#"
-[proxy]
+[kuguri]
 name = "replica-{name}"
 shutdown_timeout_seconds = 1
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = {port}
 [auth]

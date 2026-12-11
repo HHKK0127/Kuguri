@@ -824,9 +824,9 @@ mod config_tests {
 
     fn valid_config() -> &'static str {
         r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -845,9 +845,9 @@ mod config_tests {
     #[test]
     fn config_rejects_no_backends() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
         "#;
         let err = ProxyConfig::parse(toml).unwrap_err();
         assert!(err.to_string().contains("at least one backend"));
@@ -856,9 +856,9 @@ mod config_tests {
     #[test]
     fn config_rejects_stdio_without_command() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "bad"
@@ -871,9 +871,9 @@ mod config_tests {
     #[test]
     fn config_rejects_http_without_url() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "bad"
@@ -886,9 +886,9 @@ mod config_tests {
     #[test]
     fn config_rejects_invalid_circuit_breaker_rate() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -905,9 +905,9 @@ mod config_tests {
     #[test]
     fn config_rejects_zero_rate_limit() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -925,9 +925,9 @@ mod config_tests {
     #[test]
     fn config_rejects_both_expose_and_hide_tools() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -943,9 +943,9 @@ mod config_tests {
     #[test]
     fn config_rejects_mirror_of_unknown_backend() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "primary"
@@ -965,9 +965,9 @@ mod config_tests {
     #[test]
     fn config_rejects_mirror_of_self() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -982,9 +982,9 @@ mod config_tests {
     #[test]
     fn config_rejects_canary_of_unknown_backend() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "primary"
@@ -1005,9 +1005,9 @@ mod config_tests {
     #[test]
     fn config_rejects_canary_with_zero_weight() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "primary"
@@ -1028,14 +1028,14 @@ mod config_tests {
     #[test]
     fn config_parses_full_featured() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "enterprise"
         version = "2.0.0"
         separator = "::"
         hot_reload = true
         shutdown_timeout_seconds = 60
 
-        [proxy.listen]
+        [kuguri.listen]
         host = "0.0.0.0"
         port = 9090
 
@@ -1127,9 +1127,9 @@ mod config_tests {
             std::env::set_var("TEST_MCP_TOKEN", "secret123");
         }
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "api"
@@ -1158,10 +1158,10 @@ mod config_tests {
     }
 
     const TOOL_EXPOSURE_SEARCH_CONFIG: &str = r#"
-        [proxy]
+        [kuguri]
         name = "test"
         tool_exposure = "search"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"
@@ -1189,10 +1189,10 @@ mod config_tests {
     #[test]
     fn config_tool_exposure_direct_parses() {
         let toml = r#"
-        [proxy]
+        [kuguri]
         name = "test"
         tool_exposure = "direct"
-        [proxy.listen]
+        [kuguri.listen]
 
         [[backends]]
         name = "echo"

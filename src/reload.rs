@@ -243,7 +243,10 @@ async fn watch_loop(
             retry.map_or(0, |(_, attempt)| attempt)
         } else {
             let (digest, loaded) = load_runtime_config(&config_path);
-            if digest.is_some() && digest == last_applied_digest {
+            // Skip only when the file is unchanged *and* the running state
+            // matches it. After a rejected or failed revision the status is not
+            // applied, so writing the original back must be re-processed.
+            if digest.is_some() && digest == last_applied_digest && policy.applied() {
                 continue;
             }
             tracing::info!("Config file changed, reloading backends");
@@ -589,9 +592,9 @@ mod tests {
         // A mismatch would replace every unchanged backend on the first edit.
         let mut config = ProxyConfig::parse(
             r#"
-            [proxy]
+            [kuguri]
             name = "fingerprints"
-            [proxy.listen]
+            [kuguri.listen]
             [[backends]]
             name = "api"
             transport = "http"

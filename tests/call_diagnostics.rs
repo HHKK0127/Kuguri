@@ -110,9 +110,9 @@ async fn backend(reply: Reply) -> http::Server {
 async fn proxy(body: &str) -> http::Server {
     let config = format!(
         r#"
-[proxy]
+[kuguri]
 name = "diagnostics"
-[proxy.listen]
+[kuguri.listen]
 [security]
 admin_token = "sentinel-admin"
 [observability]
@@ -175,7 +175,7 @@ async fn denials_name_the_control_and_the_caller() {
         record["principal"]
             .as_str()
             .unwrap()
-            .starts_with("mcp-proxy:scoped:")
+            .starts_with("kuguri:scoped:")
     );
     assert_eq!(record["session"].as_str().unwrap().len(), 16);
     assert_eq!(record["call_id"].as_str().unwrap().len(), 36);
@@ -190,7 +190,7 @@ async fn denials_name_the_control_and_the_caller() {
         record["principal"]
             .as_str()
             .unwrap()
-            .starts_with("mcp-proxy:bearer:")
+            .starts_with("kuguri:bearer:")
     );
 
     // The access record carries the same call id.
@@ -210,7 +210,7 @@ async fn global_rate_limit_rejections_are_audited() {
     let (logs, _guard) = Logs::capture();
     let upstream = backend(Reply::Ok).await;
     let server = proxy(&format!(
-        "[proxy.rate_limit]\nrequests = 4\nperiod_seconds = 60\n{}",
+        "[kuguri.rate_limit]\nrequests = 4\nperiod_seconds = 60\n{}",
         api(&upstream.url, "")
     ))
     .await;

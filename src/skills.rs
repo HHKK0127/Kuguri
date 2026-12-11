@@ -164,7 +164,7 @@ mod tests {
     use super::*;
 
     fn config_snapshot() -> Arc<String> {
-        Arc::new("[proxy]\nname = \"test\"\n".to_string())
+        Arc::new("[kuguri]\nname = \"test\"\n".to_string())
     }
 
     #[test]

@@ -1553,9 +1553,9 @@ mod tests {
     fn make_test_config() -> crate::config::ProxyConfig {
         crate::config::ProxyConfig::parse(
             r#"
-            [proxy]
+            [kuguri]
             name = "test"
-            [proxy.listen]
+            [kuguri.listen]
             [security]
             admin_token = "test-admin-token"
 

@@ -6,13 +6,13 @@
 #
 # See: docs/architectures.md #2
 
-[proxy]
+[kuguri]
 name = "compliance-proxy"
 version = "1.0.0"
 separator = "/"
 instructions = "Compliance-controlled proxy. All actions are audited. Contact compliance@corp.com for tool access requests."
 
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

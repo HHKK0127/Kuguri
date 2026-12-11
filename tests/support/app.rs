@@ -44,7 +44,7 @@ impl App {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("proxy.toml");
         std::fs::write(&path, config).unwrap();
-        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"))
+        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
             .args(["--config", path.to_str().unwrap()])
             .env("RUST_LOG", "info")
             .envs(env.iter().copied())

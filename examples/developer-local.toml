@@ -7,12 +7,12 @@
 #
 # See: docs/architectures.md #3
 
-[proxy]
+[kuguri]
 name = "dev-local"
 version = "1.0.0"
 separator = "/"
 
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 3001
 

@@ -97,10 +97,10 @@ async fn backend(kind: &str, revision: &str) -> (String, Option<Server>) {
 fn config(kind: &str, original: &str, dynamic: Option<&str>, port: u16) -> String {
     let mut config = format!(
         r#"
-[proxy]
+[kuguri]
 name = "reload-runtime"
 hot_reload = true
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = {port}
 [[backends]]
@@ -134,7 +134,7 @@ async fn watched_reload(kind: &str) {
     let path = temp.path().join("proxy.toml");
     std::fs::write(&path, config(kind, &original, None, port)).unwrap();
     drop(reservation);
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"))
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
         .args(["--config", path.to_str().unwrap()])
         .env("RUST_LOG", "info")
         .kill_on_drop(true)
@@ -1100,7 +1100,7 @@ async fn diagnostics_identify_live_revisions_restart_reasons_and_failures() {
     assert_eq!(status["applied_digest"], startup);
     let effective = fixture.effective().await;
     assert_eq!(effective["startup_digest"], startup);
-    assert_eq!(effective["policy"]["proxy"]["name"], "reload-runtime");
+    assert_eq!(effective["policy"]["kuguri"]["name"], "reload-runtime");
     let entry = PolicyFixture::backend(&effective, "original");
     assert_eq!(entry["source"], "startup");
     assert_eq!(entry["state"], "active");
@@ -1137,7 +1137,7 @@ async fn diagnostics_identify_live_revisions_restart_reasons_and_failures() {
     assert_eq!(status["last_attempt_digest"], file_digest(&fixture.path));
     assert_eq!(
         status["restart_reasons"],
-        json!([{"code": "global_changed", "path": "proxy.name"}])
+        json!([{"code": "global_changed", "path": "kuguri.name"}])
     );
     assert_eq!(fixture.effective().await["applied_digest"], first);
 
@@ -1180,7 +1180,7 @@ async fn diagnostics_identify_live_revisions_restart_reasons_and_failures() {
     let value: serde_json::Value = response.json().await.unwrap();
     assert_eq!(
         value["restart_reasons"],
-        json!([{"code": "global_changed", "path": "proxy.name"}])
+        json!([{"code": "global_changed", "path": "kuguri.name"}])
     );
     assert_eq!(
         value["changes"]["unchanged"],

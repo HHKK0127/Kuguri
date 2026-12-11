@@ -7,9 +7,9 @@
 # Pod loss/rollout/affinity changes require a fresh initialized session; never
 # automatically replay a possibly executed tool call after an ambiguous failure.
 
-[proxy]
+[kuguri]
 name = "multi-proxy"
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

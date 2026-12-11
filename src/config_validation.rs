@@ -237,12 +237,12 @@ fn locked_args(config: &ProxyConfig, backend: &BackendConfig) -> Result<()> {
 }
 
 pub(crate) fn validate(config: &ProxyConfig) -> Result<()> {
-    nonempty(&config.proxy.name, "proxy.name")?;
-    nonempty(&config.proxy.version, "proxy.version")?;
-    nonempty(&config.proxy.separator, "proxy.separator")?;
+    nonempty(&config.proxy.name, "kuguri.name")?;
+    nonempty(&config.proxy.version, "kuguri.version")?;
+    nonempty(&config.proxy.separator, "kuguri.separator")?;
     ensure!(
         !config.proxy.separator.chars().any(char::is_whitespace),
-        "proxy.separator must contain no whitespace"
+        "kuguri.separator must contain no whitespace"
     );
     let host = &config.proxy.listen.host;
     let ip = host.parse::<std::net::IpAddr>().is_ok()
@@ -262,19 +262,19 @@ pub(crate) fn validate(config: &ProxyConfig) -> Result<()> {
                         .bytes()
                         .all(|b| b.is_ascii_alphanumeric() || b == b'-')
             })),
-        "proxy.listen.host must be an IP address or DNS hostname without a port"
+        "kuguri.listen.host must be an IP address or DNS hostname without a port"
     );
     seconds(
         config.proxy.shutdown_timeout_seconds,
-        "proxy.shutdown_timeout_seconds",
+        "kuguri.shutdown_timeout_seconds",
         true,
     )?;
     cache_backend(&config.cache)?;
     if let Some(rate) = &config.proxy.rate_limit {
-        count(rate.requests, "proxy.rate_limit.requests")?;
+        count(rate.requests, "kuguri.rate_limit.requests")?;
         seconds(
             rate.period_seconds,
-            "proxy.rate_limit.period_seconds",
+            "kuguri.rate_limit.period_seconds",
             false,
         )?;
     }
@@ -312,9 +312,12 @@ pub(crate) fn validate(config: &ProxyConfig) -> Result<()> {
             backend.name,
             rename_hint
         );
+        // `proxy` is the historical management namespace; `kuguri` is
+        // reserved for the same purpose once the rename lands (v0.2).
         ensure!(
-            backend.name != "proxy",
-            "backend.name 'proxy' is reserved for management and discovery"
+            backend.name != "proxy" && backend.name != "kuguri",
+            "backend.name '{}' is reserved for management and discovery",
+            backend.name
         );
         match backend.transport {
             TransportType::Stdio => {
@@ -651,7 +654,7 @@ pub(crate) fn validate_features(config: &ProxyConfig) -> Result<()> {
     #[cfg(not(feature = "discovery"))]
     ensure!(
         !config.proxy.tool_discovery,
-        "proxy.tool_discovery requires the 'discovery' feature"
+        "kuguri.tool_discovery requires the 'discovery' feature"
     );
     #[cfg(not(feature = "otel"))]
     ensure!(

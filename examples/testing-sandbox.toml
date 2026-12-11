@@ -6,13 +6,13 @@
 #
 # See: docs/architectures.md #9
 
-[proxy]
+[kuguri]
 name = "test-sandbox"
 version = "1.0.0"
 separator = "/"
 instructions = "Testing sandbox. All backends are mocked or sandboxed."
 
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 0  # OS-assigned port for test isolation
 

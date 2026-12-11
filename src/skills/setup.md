@@ -25,9 +25,9 @@ You are helping the user set up an mcp-proxy configuration. Guide them through c
 ## Config Format
 
 ```toml
-[proxy]
+[kuguri]
 name = "my-proxy"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 

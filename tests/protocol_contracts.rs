@@ -20,7 +20,7 @@ async fn start(cli: bool) -> (App, Backend) {
     let reservation = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = reservation.local_addr().unwrap().port();
     let config = format!(
-        "[proxy]\nname='protocol-contract'\n[proxy.listen]\nhost='127.0.0.1'\nport={port}\n[auth]\ntype='bearer'\ntokens=['data']\n[security]\nadmin_token='manager'\n[[backends]]\nname='api'\n{}\nhide_tools=['blocked']\n[[backends.aliases]]\nfrom='echo'\nto='public'\n[[backends.inject_args]]\ntool='echo'\nargs={{injected=true}}\noverwrite=true\n",
+        "[kuguri]\nname='protocol-contract'\n[kuguri.listen]\nhost='127.0.0.1'\nport={port}\n[auth]\ntype='bearer'\ntokens=['data']\n[security]\nadmin_token='manager'\n[[backends]]\nname='api'\n{}\nhide_tools=['blocked']\n[[backends.aliases]]\nfrom='echo'\nto='public'\n[[backends.inject_args]]\ntool='echo'\nargs={{injected=true}}\noverwrite=true\n",
         backend.config
     );
     drop(reservation);

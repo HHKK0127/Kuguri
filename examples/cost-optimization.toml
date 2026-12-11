@@ -6,13 +6,13 @@
 #
 # See: docs/architectures.md #11
 
-[proxy]
+[kuguri]
 name = "cost-optimizer"
 version = "1.0.0"
 separator = "/"
 instructions = "Cost-optimized proxy. Expensive tool calls are rate-limited and cached."
 
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

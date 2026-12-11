@@ -133,11 +133,11 @@ impl Fixture {
         let backend = serve(HttpTransport::new(backend).into_router()).await;
         let config = kuguri::ProxyConfig::parse(&format!(
             r#"
-[proxy]
+[kuguri]
 name = "search-test"
 separator = "{separator}"
 tool_exposure = "search"
-[proxy.listen]
+[kuguri.listen]
 {auth}
 [security]
 admin_token = "manager"

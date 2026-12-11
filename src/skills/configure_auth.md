@@ -6,9 +6,9 @@ You are helping the user configure authentication for their mcp-proxy. Guide the
 Best for: development, internal tools, small teams.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -24,9 +24,9 @@ tokens = ["${API_TOKEN}"]
 
 With per-token tool scoping:
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -51,9 +51,9 @@ token = "${UNRESTRICTED_TOKEN}"
 Best for: existing JWT infrastructure, manual endpoint configuration.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -76,9 +76,9 @@ admin_token = "${ADMIN_TOKEN}"
 
 Standalone JWT/RBAC example with a placeholder HTTP backend:
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -130,9 +130,9 @@ Audience must be the public MCP resource URL. Set referenced secrets before
 dedicated admin credential grants management; ordinary/scoped tokens never do.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -153,9 +153,9 @@ admin_token = "${ADMIN_TOKEN}"
 
 With token introspection (for opaque tokens):
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 

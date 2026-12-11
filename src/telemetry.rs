@@ -272,7 +272,7 @@ pub fn tracer_provider(
 mod tests {
     use super::*;
     fn config() -> crate::ProxyConfig {
-        crate::ProxyConfig::parse("[proxy]\nname='labels'\nseparator='::'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n[[composite_tools]]\nname='bundle'\ndescription='bundle'\ntools=['api::echo']").unwrap()
+        crate::ProxyConfig::parse("[kuguri]\nname='labels'\nseparator='::'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='echo'\n[[composite_tools]]\nname='bundle'\ndescription='bundle'\ntools=['api::echo']").unwrap()
     }
     #[test]
     fn namespace_and_method_cardinality_exclude_untrusted_names() {

@@ -110,9 +110,9 @@ async fn configured_outcomes_preserve_tool_errors_cache_recovery_breaker_state_a
     let (hedge, _hedge, hedge_calls) = backend("hedge").await;
     let config = ProxyConfig::parse(&format!(
         r#"
-[proxy]
+[kuguri]
 name="outcome-runtime"
-[proxy.listen]
+[kuguri.listen]
 [auth]
 type="bearer"
 tokens=["ordinary"]

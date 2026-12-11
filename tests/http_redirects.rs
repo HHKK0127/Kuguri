@@ -14,9 +14,9 @@ async fn serve(router: Router) -> (String, tokio::task::JoinHandle<()>) {
 fn config(url: &str) -> kuguri::ProxyConfig {
     kuguri::ProxyConfig::parse(&format!(
         r#"
-        [proxy]
+        [kuguri]
         name = "redirect-test"
-        [proxy.listen]
+        [kuguri.listen]
         [[backends]]
         name = "api"
         transport = "http"

@@ -35,7 +35,7 @@ async fn forwarding_rejected_for_every_transport_auth_and_build_before_effects()
             json!({"type":"oauth","issuer":"https://issuer.test","audience":"https://proxy.test/mcp","token_validation":"introspection","introspection_endpoint":"https://issuer.test/inspect","client_id":"client","client_secret":"private-client"}),
         ] {
             let mut value = json!({
-                "proxy":{"name":"unsupported","listen":{}}, "auth":auth,
+                "kuguri":{"name":"unsupported","listen":{}}, "auth":auth,
                 "security":{"admin_token":"manager"},
                 "backends":[
                     {"name":"first","transport":"stdio","command":"touch","args":[marker]},
@@ -130,7 +130,7 @@ async fn fixed_identity_contract(transport: &str, auth: &str, callers: [&str; 2]
             backend.url.clone()
         };
         let config = format!(
-            "[proxy]\nname='fixed-identity'\n[proxy.listen]\n[security]\nadmin_token='manager'\n{auth}\n[[backends]]\nname='api'\ndefault_effect='read'\ntransport='{transport}'\nurl='{url}/'\nforward_auth=false\n{credentials}\n[backends.cache]\ntool_ttl_seconds=60\n"
+            "[kuguri]\nname='fixed-identity'\n[kuguri.listen]\n[security]\nadmin_token='manager'\n{auth}\n[[backends]]\nname='api'\ndefault_effect='read'\ntransport='{transport}'\nurl='{url}/'\nforward_auth=false\n{credentials}\n[backends.cache]\ntool_ttl_seconds=60\n"
         );
         let mut app = app::App::embedded(&config).await;
         let first = http::Session::start(&app.url, callers[0]).await;
@@ -279,7 +279,7 @@ async fn same_origin_redirect_retains_only_configured_backend_credentials() {
     );
     let mut backend = http::Server::start(capture(router, headers.clone())).await;
     let config = format!(
-        "[proxy]\nname='redirect'\n[proxy.listen]\n[auth]\ntype='bearer'\ntokens=['caller-private']\n[[backends]]\nname='api'\ntransport='http'\nurl='{}/entry/'\nbearer_token='backend-only'",
+        "[kuguri]\nname='redirect'\n[kuguri.listen]\n[auth]\ntype='bearer'\ntokens=['caller-private']\n[[backends]]\nname='api'\ntransport='http'\nurl='{}/entry/'\nbearer_token='backend-only'",
         backend.url
     );
     let mut app = app::App::embedded(&config).await;
@@ -321,7 +321,7 @@ async fn rejected_redirect(transport: &str) {
     } else {
         source.url.clone()
     };
-    let config=ProxyConfig::parse(&format!("[proxy]\nname='redirect'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='{transport}'\nurl='{url}'\nbearer_token='backend-only'\n[backends.headers]\nX-API-Key='private-backend-key'")).unwrap();
+    let config=ProxyConfig::parse(&format!("[kuguri]\nname='redirect'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='{transport}'\nurl='{url}'\nbearer_token='backend-only'\n[backends.headers]\nX-API-Key='private-backend-key'")).unwrap();
     let result = tokio::time::timeout(Duration::from_secs(3), Proxy::from_config(config))
         .await
         .expect("redirect rejection deadline");

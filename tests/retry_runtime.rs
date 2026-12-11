@@ -42,9 +42,9 @@ async fn configured_retry_volume_budget_preserves_errors_and_limits_actual_attem
     let mut backend = http::Server::start(HttpTransport::from_service(service).into_router()).await;
     let config = format!(
         r#"
-[proxy]
+[kuguri]
 name='retry-runtime'
-[proxy.listen]
+[kuguri.listen]
 [auth]
 type='bearer'
 tokens=['data']

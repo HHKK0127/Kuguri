@@ -1,9 +1,9 @@
 # Canary rollout -- gradually shift traffic to a new backend version.
 # Start at 5% canary weight, increase as confidence grows.
 
-[proxy]
+[kuguri]
 name = "canary-proxy"
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

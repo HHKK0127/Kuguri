@@ -171,9 +171,9 @@ async fn proxy_with_policy(
     };
     let config = kuguri::ProxyConfig::parse(&format!(
         r#"
-[proxy]
+[kuguri]
 name = "oauth-contract"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 0
 [security]

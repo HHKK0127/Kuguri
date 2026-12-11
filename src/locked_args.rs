@@ -540,9 +540,9 @@ mod tests {
     fn derived_backends_inherit_primary_locks() {
         let config = ProxyConfig::parse(
             r#"
-            [proxy]
+            [kuguri]
             name = "p"
-            [proxy.listen]
+            [kuguri.listen]
             [[backends]]
             name = "api"
             transport = "http"

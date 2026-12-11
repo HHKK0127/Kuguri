@@ -16,9 +16,9 @@ async fn probes_do_not_bypass_admin_or_mcp_authentication() {
     let server = tokio::spawn(async move { axum::serve(listener, transport).await.unwrap() });
     let config = kuguri::ProxyConfig::parse(&format!(
         r#"
-        [proxy]
+        [kuguri]
         name = "probe-test"
-        [proxy.listen]
+        [kuguri.listen]
         [auth]
         type = "bearer"
         tokens = ["mcp-token"]

@@ -7,9 +7,9 @@ use std::time::Duration;
 use kuguri::config::{AuthConfig, EnvResolutionError, EnvResolutionErrorKind, ProxyConfig};
 
 const BASE: &str = r#"
-[proxy]
+[kuguri]
 name = "required-secrets"
-[proxy.listen]
+[kuguri.listen]
 [security]
 admin_token = "manager"
 [[backends]]
@@ -69,7 +69,7 @@ async fn cli(
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("proxy.toml");
     std::fs::write(&path, toml::to_string(config).unwrap()).unwrap();
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"));
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"));
     command.kill_on_drop(true).arg("--config").arg(path);
     if check {
         command.arg("--check");
@@ -300,7 +300,7 @@ async fn management_preserves_references_and_invalid_reload_keeps_active_backend
     let path = temp.path().join("proxy.toml");
     std::fs::write(&path, &original).unwrap();
     drop(port_reservation);
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"))
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
         .arg("--config")
         .arg(&path)
         .env("MCP_PROXY_272_ADMIN", "manager")

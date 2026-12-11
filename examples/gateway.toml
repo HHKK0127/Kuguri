@@ -1,11 +1,11 @@
 # Test config for local development
 
-[proxy]
+[kuguri]
 name = "test-gateway"
 version = "0.1.0"
 separator = "/"
 
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 

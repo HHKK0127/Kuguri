@@ -240,7 +240,7 @@ async fn cli(text: &str, import: Option<&str>) -> std::process::Output {
     }
     let mut names = BTreeSet::new();
     references(&value, &mut names);
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"));
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"));
     command.args(["--config", path.to_str().unwrap(), "--check"]);
     for name in names {
         command.env(&name, format!("rustdoc-{}", name.to_ascii_lowercase()));
@@ -341,11 +341,11 @@ fn scanner_requires_declarations_for_inner_and_outer_doc_fences() {
     for prefix in ["//!", "///", "    ///"] {
         for fence in ["```", "````", "~~~", "~~~~"] {
             let source = format!(
-                "{prefix} {declaration}\n{prefix} {fence}toml\n{prefix} [proxy]\n{prefix} {fence}\n"
+                "{prefix} {declaration}\n{prefix} {fence}toml\n{prefix} [kuguri]\n{prefix} {fence}\n"
             );
             let found = snippets(&source).unwrap();
             assert_eq!(found.len(), 1);
-            assert_eq!(found[0].text, "[proxy]\n");
+            assert_eq!(found[0].text, "[kuguri]\n");
             assert!(snippets(&source.replace(declaration, "unlabeled fragment")).is_err());
             assert!(snippets(&source.replace("features=none", "features=typo")).is_err());
             assert!(snippets(source.trim_end().strip_suffix(fence).unwrap()).is_err());
@@ -355,25 +355,25 @@ fn scanner_requires_declarations_for_inner_and_outer_doc_fences() {
 
 #[test]
 fn scanner_handles_indented_fences_and_rejects_unsupported_doc_forms() {
-    let source = "//! <!-- doc-config: complete features=none -->\n//!   ````toml\n//!   [proxy]\n//!   `````\n";
-    assert_eq!(snippets(source).unwrap()[0].text, "[proxy]\n");
+    let source = "//! <!-- doc-config: complete features=none -->\n//!   ````toml\n//!   [kuguri]\n//!   `````\n";
+    assert_eq!(snippets(source).unwrap()[0].text, "[kuguri]\n");
     assert!(
         snippets("#[doc(hidden)]\n#![doc(alias = \"example\")]")
             .unwrap()
             .is_empty()
     );
     for source in [
-        "/*!\n```toml\n[proxy]\n```\n*/",
-        "/** ```toml\n[proxy]\n``` */",
+        "/*!\n```toml\n[kuguri]\n```\n*/",
+        "/** ```toml\n[kuguri]\n``` */",
         "#[doc = \"```toml\"]",
-        "#[doc =\n\"```toml\\n[proxy]\\n```\"]",
-        "#![doc =\n\"```toml\\n[proxy]\\n```\"]",
+        "#[doc =\n\"```toml\\n[kuguri]\\n```\"]",
+        "#![doc =\n\"```toml\\n[kuguri]\\n```\"]",
         "#\n!\n[\ndoc\n=\ninclude_str!(\"config.md\")]",
         "#[doc = include_str!(\"config.md\")]",
-        "#![doc = \"```toml\\n[proxy]\\n```\"]",
-        "#[doc = \"``` toml\\n[proxy]\\n```\"]",
-        "# ! [ doc = \"~~~~ toml\\n[proxy]\\n~~~~\"]",
-        "//! <!-- doc-config: complete features=none -->\n//!     ```toml\n//! [proxy]\n//! ```",
+        "#![doc = \"```toml\\n[kuguri]\\n```\"]",
+        "#[doc = \"``` toml\\n[kuguri]\\n```\"]",
+        "# ! [ doc = \"~~~~ toml\\n[kuguri]\\n~~~~\"]",
+        "//! <!-- doc-config: complete features=none -->\n//!     ```toml\n//! [kuguri]\n//! ```",
     ] {
         assert!(
             snippets(source).is_err(),

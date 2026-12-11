@@ -12,9 +12,12 @@ fn ident() -> impl Strategy<Value = String> {
     "[a-z][a-z0-9_]{0,11}"
 }
 
-// Generated backend names must respect the reserved management namespace.
+// Generated backend names must respect the reserved management namespace and
+// must not contain `__`, which the future namespace separator needs.
 fn backend_ident() -> impl Strategy<Value = String> {
-    ident().prop_filter("proxy is reserved", |name| name != "proxy")
+    ident().prop_filter("reserved or ambiguous", |name| {
+        name != "proxy" && name != "kuguri" && !name.contains("__")
+    })
 }
 
 fn minimal_backend(name: &str) -> String {
@@ -31,9 +34,9 @@ command = "echo"
 fn base_config(proxy_name: &str, port: u16) -> String {
     format!(
         r#"
-[proxy]
+[kuguri]
 name = "{proxy_name}"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = {port}
 "#

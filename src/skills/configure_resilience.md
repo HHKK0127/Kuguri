@@ -10,9 +10,9 @@ blocks with the same name. The example HTTP peer must be supplied separately.
 Prevents slow backends from blocking requests. Recommended for all backends.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -29,9 +29,9 @@ seconds = 30
 Stops sending requests to failing backends. Recommended for external APIs.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -51,9 +51,9 @@ permitted_calls_in_half_open = 3 # Allow 3 probe requests
 Caps request volume. Recommended for expensive or metered APIs.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -71,9 +71,9 @@ period_seconds = 1
 Automatically retries failed requests. Good for transient errors.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -105,9 +105,9 @@ Duplicates execution to seek a successful alternative. Use only where duplicate
 side effects are acceptable; tool annotations alone do not prove safety.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -125,9 +125,9 @@ max_hedges = 1
 Passively tracks errors and ejects unhealthy backends.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 
@@ -154,9 +154,9 @@ outlier rustdoc for quota shrink and low-level manual accounting semantics.
 Cache responses to reduce backend load.
 
 ```toml
-[proxy]
+[kuguri]
 name = "example"
-[proxy.listen]
+[kuguri.listen]
 host = "127.0.0.1"
 port = 8080
 

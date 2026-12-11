@@ -1,6 +1,6 @@
-[proxy]
+[kuguri]
 name = "fuzz"
-[proxy.listen]
+[kuguri.listen]
 [[backends]]
 name = "api"
 transport = "stdio"

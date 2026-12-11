@@ -36,9 +36,9 @@ async fn configured_contract(kind: &str, store: &str) {
     ] {
         let config = format!(
             r#"
-[proxy]
+[kuguri]
 name='cache-runtime'
-[proxy.listen]
+[kuguri.listen]
 [auth]
 type='bearer'
 tokens=['data']

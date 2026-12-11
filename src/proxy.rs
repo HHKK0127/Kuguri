@@ -259,7 +259,12 @@ impl Proxy {
                 notifier.prime(&catalog.tool_ids());
                 notifier.prime_meta(false);
                 catalog.listen(rx, Some(notifier.clone()));
-                Some(catalog.tools())
+                // The catalog always exists (the notifier needs the name set),
+                // but discovery tools are only registered when the surface asks
+                // for them: a direct surface must not gain proxy/search_tools.
+                let discovery_surface = config.proxy.tool_discovery
+                    || config.proxy.tool_exposure == crate::config::ToolExposure::Search;
+                discovery_surface.then(|| catalog.tools())
             }
             _ => None,
         };
@@ -2126,7 +2131,7 @@ mod middleware_stack_tests {
             .build_strict()
             .await
             .unwrap();
-        let config = ProxyConfig::parse("[proxy]\nname='rate-test'\n[proxy.listen]\n[proxy.rate_limit]\nrequests=1\nperiod_seconds=60\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='fixture'\n").unwrap();
+        let config = ProxyConfig::parse("[kuguri]\nname='rate-test'\n[kuguri.listen]\n[kuguri.rate_limit]\nrequests=1\nperiod_seconds=60\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='fixture'\n").unwrap();
         let (service, _) = build_middleware_stack(
             &config,
             proxy,

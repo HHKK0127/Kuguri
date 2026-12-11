@@ -423,7 +423,7 @@ impl ReloadPolicy {
             .keys()
             .map(|name| name.to_string())
             .collect();
-        let separator = self.0.startup["proxy"]["separator"]
+        let separator = self.0.startup["kuguri"]["separator"]
             .as_str()
             .unwrap_or("/")
             .to_string();
@@ -431,6 +431,11 @@ impl ReloadPolicy {
     }
     /// Record that an attempt read the file with `digest` (`None` when the
     /// file could not be read).
+    /// Whether the newest desired revision is fully applied.
+    pub fn applied(&self) -> bool {
+        self.0.status.lock().expect("reload status").applied
+    }
+
     pub fn record_attempt(&self, digest: Option<String>) {
         let mut status = self.0.status.lock().expect("reload status");
         status.last_attempt_digest = digest;
@@ -592,7 +597,7 @@ impl ReloadPolicy {
         let prefix = format!(
             "{}{}",
             name,
-            self.0.startup["proxy"]["separator"]
+            self.0.startup["kuguri"]["separator"]
                 .as_str()
                 .expect("separator")
         );
@@ -727,7 +732,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     fn config() -> ProxyConfig {
-        ProxyConfig::parse("[proxy]\nname='admission'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='http'\nurl='http://localhost:9000'").unwrap()
+        ProxyConfig::parse("[kuguri]\nname='admission'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='http'\nurl='http://localhost:9000'").unwrap()
     }
     fn typed(value: Value) -> ProxyConfig {
         serde_json::from_value(value).unwrap()
@@ -832,7 +837,7 @@ mod tests {
         {
             let mut value = base.clone();
             match section.as_str() {
-                "proxy" => value[section]["name"] = json!("sentinel-secret"),
+                "kuguri" => value[section]["name"] = json!("sentinel-secret"),
                 "auth" => value[section] = json!({"type":"bearer","tokens":["sentinel-secret"]}),
                 "performance" => value[section]["coalesce_requests"] = json!(true),
                 "security" => value[section]["admin_token"] = json!("sentinel-secret"),
@@ -920,8 +925,8 @@ mod tests {
         assert_eq!(ReloadPolicy::new(&config()).status().startup_digest, None);
 
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("proxy.toml");
-        let text = "[proxy]\nname='digest'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='http'\nurl='http://localhost:9000'\n";
+        let path = dir.path().join("kuguri.toml");
+        let text = "[kuguri]\nname='digest'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='http'\nurl='http://localhost:9000'\n";
         std::fs::write(&path, text).unwrap();
         let policy = ReloadPolicy::new(&ProxyConfig::load(&path).unwrap());
         let status = policy.status();
@@ -946,13 +951,13 @@ mod tests {
         let policy = ReloadPolicy::new(&plain);
 
         let mut value = base.clone();
-        value["proxy"]["name"] = json!("sentinel-name");
+        value["kuguri"]["name"] = json!("sentinel-name");
         value["auth"] = json!({"type":"bearer","tokens":["sentinel-token"]});
         assert_eq!(
             reasons_of(&policy, value.clone()),
             vec![
                 pair("global_changed", "auth"),
-                pair("global_changed", "proxy.name"),
+                pair("global_changed", "kuguri.name"),
             ]
         );
         let text = serde_json::to_string(&policy.reasons(&typed(value))).unwrap();
@@ -1088,7 +1093,7 @@ mod tests {
         assert_eq!(backends[0]["pending_update"]["attempts"], 2);
         assert_eq!(backends[1]["name"], "file");
         assert_eq!(backends[1]["state"], "missing");
-        assert_eq!(view["policy"]["proxy"]["name"], "admission");
+        assert_eq!(view["policy"]["kuguri"]["name"], "admission");
         assert!(!view.to_string().contains("sentinel"));
 
         policy.backend_active(&file, BackendSource::File);

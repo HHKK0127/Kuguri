@@ -15,18 +15,18 @@
 //!
 //! # Enabling discovery
 //!
-//! Set `tool_discovery = true` in the `[proxy]` section:
+//! Set `tool_discovery = true` in the `[kuguri]` section:
 //!
 //! Configuration fragment: append this block after [backend.toml](https://github.com/joshrotenberg/mcp-proxy/blob/main/tests/fixtures/documentation/backend.toml).
 //! Required features: `discovery`.
 //!
 //! <!-- doc-config: fragment=tests/fixtures/documentation/backend.toml features=discovery -->
 //! ```toml
-//! [proxy]
+//! [kuguri]
 //! name = "my-proxy"
 //! tool_discovery = true
 //!
-//! [proxy.listen]
+//! [kuguri.listen]
 //! # Uses the default loopback host and port.
 //! ```
 //!
@@ -48,11 +48,11 @@
 //!
 //! <!-- doc-config: fragment=tests/fixtures/documentation/backend.toml features=discovery -->
 //! ```toml
-//! [proxy]
+//! [kuguri]
 //! name = "my-proxy"
 //! tool_exposure = "search"
 //! # tool_discovery is implied when tool_exposure = "search"
-//! [proxy.listen]
+//! [kuguri.listen]
 //! ```
 //!
 //! # Indexing architecture

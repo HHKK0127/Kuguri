@@ -31,7 +31,7 @@ impl Fixture {
     }
     fn config(&self, port: u16, mode: &str) -> String {
         format!(
-            "[proxy]\nname='shutdown-test'\nshutdown_timeout_seconds=1\n[proxy.listen]\nhost='127.0.0.1'\nport={port}\n[[backends]]\nname='fixture'\n{}",
+            "[kuguri]\nname='shutdown-test'\nshutdown_timeout_seconds=1\n[kuguri.listen]\nhost='127.0.0.1'\nport={port}\n[[backends]]\nname='fixture'\n{}",
             self.backend(mode)
         )
     }
@@ -120,7 +120,7 @@ async fn cli(fixture: &Fixture) -> (Process, McpClient, String) {
     drop(listener);
     let path = fixture._dir.path().join("proxy.toml");
     std::fs::write(&path, fixture.config(port, "ready")).unwrap();
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_mcp-proxy"))
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
         .args(["--config", path.to_str().unwrap()])
         .kill_on_drop(true)
         .stderr(std::process::Stdio::piped())

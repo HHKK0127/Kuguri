@@ -37,7 +37,7 @@ impl ListingSet {
     /// Startup only. Calling it while serving discards the comparison baseline
     /// and loses the next real change (spec v0.6 P0-7).
     pub fn prime(&mut self, names: &[String]) {
-        debug_assert!(
+        assert!(
             self.names.is_empty(),
             "prime is startup-only; use replace_with while serving"
         );

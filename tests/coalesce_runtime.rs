@@ -42,9 +42,9 @@ async fn configured_coalescing_enforces_capacity_deadline_and_reuses_expired_key
     let (backend_url, _backend) = serve(HttpTransport::new(backend).into_router()).await;
     let config = ProxyConfig::parse(&format!(
         r#"
-[proxy]
+[kuguri]
 name = "coalescing-runtime"
-[proxy.listen]
+[kuguri.listen]
 [auth]
 type = "bearer"
 tokens = ["data-token"]

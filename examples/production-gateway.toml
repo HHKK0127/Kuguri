@@ -7,13 +7,13 @@
 # Walkthrough: docs/production-gateway.md
 # Validate:    mcp-proxy --config examples/production-gateway.toml --check
 
-[proxy]
+[kuguri]
 name = "gateway"
 version = "1.0.0"
 separator = "/"
 instructions = "Company MCP gateway. Tools are namespaced by service. Access is role-based; ask #platform for a scope."
 
-[proxy.listen]
+[kuguri.listen]
 host = "0.0.0.0"
 port = 8080
 

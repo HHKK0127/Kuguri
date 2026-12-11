@@ -327,7 +327,7 @@ mod tests {
 
         let principal = |tokens: &[&str], token: &str| {
             let toml = format!(
-                "[proxy]\nname='p'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='x'\n[auth]\ntype='bearer'\ntokens=[{}]\n",
+                "[kuguri]\nname='p'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='x'\n[auth]\ntype='bearer'\ntokens=[{}]\n",
                 tokens
                     .iter()
                     .map(|t| format!("'{t}'"))
@@ -357,7 +357,7 @@ mod tests {
     use tower_mcp::protocol::RequestId;
 
     fn config() -> ProxyConfig {
-        ProxyConfig::parse("[proxy]\nname='test'\n[proxy.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='fixture'\n").unwrap()
+        ProxyConfig::parse("[kuguri]\nname='test'\n[kuguri.listen]\n[[backends]]\nname='api'\ntransport='stdio'\ncommand='fixture'\n").unwrap()
     }
 
     #[test]

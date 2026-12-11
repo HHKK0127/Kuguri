@@ -118,9 +118,9 @@ idempotency_key = "request_id"
 async fn proxy(backends: &str, extra: &str) -> (http::Server, http::Session) {
     let config = format!(
         r#"
-[proxy]
+[kuguri]
 name = "execution"
-[proxy.listen]
+[kuguri.listen]
 {extra}
 [auth]
 type = "bearer"
@@ -290,7 +290,7 @@ async fn default_effect_read_restores_replay_for_unlisted_tools() {
 fn invalid_tool_effects_are_rejected() {
     let parse = |effects: &str| {
         kuguri::ProxyConfig::parse(&format!(
-            "[proxy]\nname = \"x\"\n[proxy.listen]\n[[backends]]\nname = \"api\"\ntransport = \"http\"\nurl = \"http://localhost:1/\"\n{effects}"
+            "[kuguri]\nname = \"x\"\n[kuguri.listen]\n[[backends]]\nname = \"api\"\ntransport = \"http\"\nurl = \"http://localhost:1/\"\n{effects}"
         ))
         .map(|_| ())
         .map_err(|e| format!("{e:#}"))
