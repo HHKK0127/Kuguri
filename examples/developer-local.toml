@@ -1,0 +1,53 @@
+# Developer Local Proxy
+#
+# Lightweight config for individual developers. Consolidates personal
+# MCP servers behind a single endpoint. No auth needed for local use.
+#
+# Usage: mcp-proxy --config examples/developer-local.toml
+#
+# See: docs/architectures.md #3
+
+[proxy]
+name = "dev-local"
+version = "1.0.0"
+separator = "/"
+
+[proxy.listen]
+host = "127.0.0.1"
+port = 3001
+
+# --- Backends ---
+
+[[backends]]
+name = "github"
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+
+[backends.env]
+GITHUB_PERSONAL_ACCESS_TOKEN = "${GITHUB_TOKEN}"
+
+[[backends]]
+name = "filesystem"
+transport = "stdio"
+command = "npx"
+# Replace /tmp with your absolute project directory; args are literal.
+args = ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+
+[[backends]]
+name = "postgres"
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-postgres"]
+
+[backends.env]
+POSTGRES_CONNECTION_STRING = "${DATABASE_URL}"
+
+[backends.timeout]
+seconds = 15
+
+[[backends]]
+name = "memory"
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-memory"]

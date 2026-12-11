@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["containerPort", "service", "config"],
+  "properties": {
+    "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "service": {
+      "type": "object",
+      "required": ["port", "sessionAffinity", "sessionAffinityTimeoutSeconds"],
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "sessionAffinity": { "type": "string", "enum": ["None", "ClientIP"] },
+        "sessionAffinityTimeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 }
+      }
+    },
+    "config": { "type": "string" },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "automount": { "type": "boolean" }
+      }
+    },
+    "podSecurityContext": { "type": "object" },
+    "securityContext": { "type": "object" },
+    "writableVolumes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "mountPath"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "maxLength": 54 },
+          "mountPath": { "type": "string", "pattern": "^/" }
+        }
+      }
+    },
+    "podAnnotations": {
+      "type": "object",
+      "propertyNames": {
+        "not": { "enum": ["checksum/config", "checksum/secret"] }
+      }
+    }
+  }
+}

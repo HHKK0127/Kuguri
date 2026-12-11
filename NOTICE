@@ -1,0 +1,12 @@
+kuguri
+======
+
+This product includes software derived from mcp-proxy
+(https://github.com/joshrotenberg/mcp-proxy).
+
+Copyright (c) 2026 Josh Rotenberg
+
+Licensed under Apache-2.0 OR MIT. The original license texts are kept in
+LICENSE-APACHE and LICENSE-MIT.
+
+Modifications for kuguri are licensed under Apache-2.0 OR MIT as well.
