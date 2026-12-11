@@ -1,0 +1,368 @@
+# mcp-proxy configuration reference
+#
+# Annotated recipe, not an exhaustive generated schema. The config module
+# rustdoc owns the typed reference and limits. Commented blocks are alternatives
+# to merge deliberately; uncommenting every block is not a valid configuration.
+
+# =============================================================================
+# Proxy Settings
+# =============================================================================
+
+[proxy]
+name = "my-proxy"
+# version = "0.1.0"
+
+# Namespace separator between backend name and tool/resource/prompt names
+# separator = "/"
+
+# Watch plain, unreferenced backend connection/topology changes only.
+# Global/auth/backend policy edits require restart; see crate Hot Reload guide.
+# hot_reload = true
+
+# Graceful shutdown timeout (seconds)
+# shutdown_timeout_seconds = 30
+
+# Import backends from a Claude/Cursor .mcp.json file
+# Backends defined here take precedence over imported ones with the same name
+# import_backends = ".mcp.json"
+
+# BM25-based tool discovery (adds proxy/search_tools, proxy/get_tool, proxy/similar_tools,
+# proxy/tool_categories). Useful when aggregating many backends.
+# tool_discovery = true
+
+# Optional instructions text sent to MCP clients on initialize
+# instructions = "This proxy aggregates multiple MCP backends."
+
+# Global rate limit applied to all requests before per-backend dispatch
+# [proxy.rate_limit]
+# requests = 100
+# period_seconds = 1
+
+[proxy.listen]
+host = "127.0.0.1"
+port = 8080
+
+# =============================================================================
+# Backends
+# =============================================================================
+# Each backend is an MCP server the proxy routes to.
+# The name becomes the namespace prefix for all tools/resources/prompts.
+
+# --- Stdio backend (subprocess) ---
+
+[[backends]]
+name = "files"
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+
+# Per-backend timeout
+[backends.timeout]
+seconds = 30
+
+# --- HTTP backend (remote server) ---
+
+[[backends]]
+name = "api"
+transport = "http"
+url = "http://mcp-server:8080"
+# Static bearer token for authenticating TO this backend
+# bearer_token = "${BACKEND_TOKEN}"
+# Custom outbound headers for HTTP (including SSE responses) and WebSocket handshakes.
+# Header values support ${ENV_VAR}; explicit Authorization overrides bearer_token.
+# headers = { "X-API-Key" = "${BACKEND_API_KEY}", "X-Tenant" = "acme" }
+# Unknown backend fields and headers on stdio backends are rejected.
+# Caller-token forwarding is unsupported; credentials above are fixed per backend.
+# forward_auth = false  # true is unsupported and rejected; use backend credentials above
+
+# --- WebSocket backend ---
+
+# [[backends]]
+# name = "ws-backend"
+# transport = "websocket"
+# url = "ws://localhost:9090/ws"
+# # Or secure WebSocket:
+# # url = "wss://mcp.example.com/ws"
+# # bearer_token = "${WS_TOKEN}"
+
+# --- WebAssembly backend (requires the `wasm` feature) ---
+# Each *.wasm component and *.js script in `dir` is a sandboxed guest. A
+# guest gets no network, environment, or files unless `<name>.toml` beside it
+# grants them. See the README section "WebAssembly backends".
+
+# [[backends]]
+# name = "sandboxed"
+# transport = "wasm"
+# [backends.wasm]
+# dir = "./wasm-tools"
+# js_runtime = "./wasm/js-runtime/runtime.wasm"  # needed only for *.js
+# watch = true
+# memory_mb = 64
+# cpu_ms = 5000
+
+# =============================================================================
+# Per-Backend Middleware
+# =============================================================================
+# These options can be added to any backend above.
+
+# --- Capability Filtering ---
+# Only expose specific tools (allowlist -- mutually exclusive with hide_tools)
+# expose_tools = ["read_file", "list_directory"]
+# Or hide specific tools (denylist). Supports glob patterns: "write_*"
+# hide_tools = ["write_file", "delete_file"]
+# Same for resources and prompts:
+# expose_resources = ["file:///public"]
+# hide_resources = ["file:///etc/shadow"]
+# expose_prompts = ["help"]
+# hide_prompts = ["admin_prompt"]
+
+# Annotation-based filtering
+# hide_destructive = true     # Hide tools with destructive_hint annotation
+# read_only_only = true       # Only expose tools with read_only_hint annotation
+
+# --- Tool Aliasing ---
+# Rename tools exposed by this backend
+# [[backends.aliases]]
+# from = "read_file"          # backend's original tool name
+# to = "read"                 # exposed as files/read
+
+# --- Parameter Overrides ---
+# Hide or rename tool parameters
+# [[backends.param_overrides]]
+# tool = "query"
+# hide = ["internal_flag"]              # hide these params from clients
+# [backends.param_overrides.rename]
+# old_param = "new_param"               # rename for clarity
+# [backends.param_overrides.defaults]
+# hidden_param = "default_value"        # inject default for hidden params
+
+# --- Argument Injection ---
+# Default args merged into all tool calls for this backend (does not overwrite)
+# [backends.default_args]
+# timeout = 30
+
+# Per-tool argument injection
+# [[backends.inject_args]]
+# tool = "query"
+# args = { read_only = true, max_rows = 1000 }
+# # Force overwrite existing arguments:
+# # overwrite = true
+
+# --- Locked Arguments ---
+# Values clients cannot override. Conflicting client values are rejected
+# (default) or replaced. Canary, failover, and mirror backends inherit them.
+# [[backends.locked_args]]
+# args = { tenant_id = "acme" }
+# # tools = ["query"]          # omit to lock every tool on the backend
+# # on_conflict = "replace"    # default: "reject"
+
+# --- Concurrency ---
+# [backends.concurrency]
+# max_concurrent = 10
+
+# --- Response Caching ---
+# [backends.cache]
+# resource_ttl_seconds = 300   # cache resource reads for 5 minutes
+# tool_ttl_seconds = 60        # cache tool call results for 1 minute
+# max_entries = 1000            # max cached entries
+
+# --- Circuit Breaker ---
+# [backends.circuit_breaker]
+# failure_rate_threshold = 0.5     # 0.0-1.0
+# minimum_calls = 5                # min calls before evaluating
+# wait_duration_seconds = 30       # seconds in open before half-open
+# permitted_calls_in_half_open = 3
+
+# --- Rate Limit ---
+# [backends.rate_limit]
+# requests = 30
+# period_seconds = 1
+
+# --- Retry ---
+# [backends.retry]
+# max_retries = 3              # max retry attempts
+# initial_backoff_ms = 100     # initial backoff
+# max_backoff_ms = 5000        # max backoff cap
+# budget_percent = 20.0        # max % of requests that can be retries
+# min_retries_per_sec = 10     # min retries/sec regardless of budget
+
+# --- Request Hedging ---
+# Fire parallel requests to reduce tail latency
+# [backends.hedging]
+# delay_ms = 200     # wait before sending hedge (0 = immediate)
+# max_hedges = 1     # max additional hedge requests
+
+# --- Outlier Detection ---
+# Passive health checks that eject unhealthy backends
+# [backends.outlier_detection]
+# consecutive_errors = 5          # errors before ejection
+# interval_seconds = 10           # compatibility field, no background timer
+# base_ejection_seconds = 30      # ejection duration
+# max_ejection_percent = 50       # max % of backends ejectable
+
+# =============================================================================
+# Traffic Routing
+# =============================================================================
+
+# --- Failover ---
+# Automatically route to a fallback backend when the primary fails
+# [[backends]]
+# name = "api-fallback"
+# transport = "http"
+# url = "http://api-fallback:8080"
+# failover_for = "api"          # name of the primary backend
+
+# --- Canary Routing ---
+# Split traffic between primary and canary by weight
+# [[backends]]
+# name = "api-canary"
+# transport = "http"
+# url = "http://api-v2:8080"
+# canary_of = "api"             # name of the primary backend
+# weight = 10                   # percentage of traffic to canary (1-100)
+
+# --- Traffic Mirroring ---
+# Shadow traffic to a mirror backend (fire-and-forget, responses discarded)
+# [[backends]]
+# name = "api-mirror"
+# transport = "http"
+# url = "http://api-v2:8080"
+# mirror_of = "api"             # name of the source backend
+# mirror_percent = 10           # percentage of requests to mirror
+
+# =============================================================================
+# Composite Tools
+# =============================================================================
+# Fan-out a single tool call to multiple backend tools in parallel
+
+# [[composite_tools]]
+# name = "search_all"
+# description = "Search across all backends"
+# strategy = "parallel"
+# tools = ["files/search_files", "api/search"]
+
+# =============================================================================
+# Authentication
+# =============================================================================
+# Uncomment ONE auth block.
+
+# --- Bearer token auth ---
+# [auth]
+# type = "bearer"
+# tokens = ["${API_TOKEN}"]
+
+# --- Bearer tokens with per-token tool scoping ---
+# [auth]
+# type = "bearer"
+# tokens = ["${API_TOKEN}"]         # unrestricted ordinary tool access
+#
+# [[auth.scoped_tokens]]
+# token = "${FRONTEND_TOKEN}"
+# allow_tools = ["files/read_file", "files/list_directory"]
+#
+# [[auth.scoped_tokens]]
+# token = "${READONLY_TOKEN}"
+# deny_tools = ["files/write_file", "files/delete_file"]
+
+# --- JWT/JWKS auth with RBAC ---
+# [auth]
+# type = "jwt"
+# issuer = "https://auth.example.com"
+# audience = "https://gateway.example.com/mcp"
+# jwks_uri = "https://auth.example.com/.well-known/jwks.json"
+#
+# [[auth.roles]]
+# name = "reader"
+# allow_tools = ["files/read_file", "files/list_directory"]
+#
+# [[auth.roles]]
+# name = "admin"
+# # Empty allow_tools = all tools allowed
+#
+# [auth.role_mapping]
+# claim = "scope"
+# mapping = { "mcp:read" = "reader", "mcp:admin" = "admin" }
+
+# --- OAuth 2.1 with auto-discovery ---
+# [auth]
+# type = "oauth"
+# issuer = "https://accounts.google.com"   # or any OIDC/OAuth 2.1 provider
+# audience = "https://gateway.example.com/mcp"
+#
+# # Token validation strategy: "jwt" (default), "introspection", or "both"
+# # token_validation = "jwt"
+#
+# # For introspection or "both" mode, provide client credentials:
+# # client_id = "my-client-id"
+# # client_secret = "${OAUTH_CLIENT_SECRET}"
+#
+# # Override auto-discovered endpoints:
+# # jwks_uri = "https://auth.example.com/custom/jwks"
+# # introspection_endpoint = "https://auth.example.com/custom/introspect"
+#
+# # Required scopes for access:
+# # required_scopes = ["mcp:read"]
+#
+# # RBAC roles (same as JWT auth):
+# # [[auth.roles]]
+# # name = "admin"
+# # [auth.role_mapping]
+# # claim = "scope"
+# # mapping = { "mcp:admin" = "admin" }
+
+# =============================================================================
+# Cache Backend
+# =============================================================================
+# Global cache backend for per-backend response caching.
+# Default: in-memory (moka). Explicit matching generations opt into response
+# sharing/restart reuse; Redis/SQLite do not share MCP sessions. See cache rustdoc.
+
+# [cache]
+# backend = "memory"             # "memory" (default), "redis", or "sqlite"
+# # For redis:
+# # backend = "redis"
+# # url = "redis://localhost:6379"
+# # prefix = "mcp-proxy:"        # key prefix
+# # generation = "deployment-v1" # explicit reuse; change with backend/auth semantics
+# # For sqlite:
+# # backend = "sqlite"
+# # url = "cache.db"
+
+# =============================================================================
+# Performance
+# =============================================================================
+
+# [performance]
+# coalesce_requests = true       # deduplicate identical concurrent tool calls
+
+# =============================================================================
+# Security
+# =============================================================================
+
+# [security]
+# max_argument_size = 1048576    # 1MB limit on tool call arguments
+# admin_token = "${ADMIN_TOKEN}" # Dedicated HTTP/MCP management credential.
+#                                # No ordinary-token fallback; absent disables management.
+#                                # Required by validation with auth.type jwt/oauth.
+
+# =============================================================================
+# Observability
+# =============================================================================
+
+[observability]
+# Structured audit logging (target: mcp::audit)
+audit = true
+# Log level (trace, debug, info, warn, error)
+log_level = "info"
+# JSON structured logging (for production log aggregation)
+json_logs = false
+
+# Prometheus metrics (exposed at /admin/metrics)
+[observability.metrics]
+enabled = true
+
+# OpenTelemetry distributed tracing (OTLP export)
+# [observability.tracing]
+# enabled = true
+# endpoint = "http://localhost:4318/v1/traces"
+# service_name = "mcp-proxy"

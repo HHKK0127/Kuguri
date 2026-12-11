@@ -1,0 +1,250 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -Dwarnings
+
+jobs:
+  audit:
+    name: Security audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  fuzz-audit:
+    name: Fuzz dependency audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: fuzz
+
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo fmt --manifest-path fuzz/Cargo.toml --all -- --check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+
+  test:
+    name: Test (${{ matrix.features }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - features: all
+            flags: --all-features
+          - features: default
+            flags: ""
+          - features: none
+            flags: --no-default-features
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.features }}
+      - name: Prepare required balancer integration runtime
+        run: |
+          docker info
+          docker pull nginx:1.28-alpine
+      - name: Prepare required Redis integration runtime
+        if: matrix.features == 'all'
+        run: |
+          docker pull redis:7-alpine
+      - name: Build the Rust example guest
+        if: matrix.features == 'all'
+        run: |
+          rustup target add wasm32-wasip2
+          ./wasm/guests/docs/build.sh
+          echo "MCP_PROXY_WASM_DOCS_GUEST=$PWD/wasm/guests/docs.wasm" >> "$GITHUB_ENV"
+      - run: cargo test ${{ matrix.flags }}
+      - name: Run benchmarks once in test mode
+        if: matrix.features == 'all'
+        run: cargo test --all-features --bench proxy_overhead
+
+  feature-contracts:
+    name: Feature contracts (${{ matrix.features }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        features: [protocol-2026-07-28, 'oauth,discovery']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: contracts-${{ matrix.features }}
+      - run: cargo test --locked --no-default-features --features ${{ matrix.features }} --test protocol_contracts --test invariant_properties --test config_preparation
+
+  fuzz:
+    name: Bounded fuzz smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-10-19
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+          key: fuzz-nightly-2026-10-19
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz@0.13.2
+      - run: ./scripts/fuzz-smoke.sh
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: fuzz-reproducers
+          path: fuzz/artifacts/
+          if-no-files-found: ignore
+
+  msrv:
+    name: MSRV (${{ matrix.toolchain }}, ${{ matrix.features }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Every feature except `wasm`, which needs Rust 1.95 (wasmtime 48
+          # LTS) and is checked on its own below. Add new features here.
+          - features: all but wasm
+            toolchain: "1.90"
+            flags: --features otel,metrics,oauth,openapi,websocket,discovery,yaml,skills,redis-cache,sqlite-cache,protocol-2026-07-28
+          - features: default
+            toolchain: "1.90"
+            flags: ""
+          - features: none
+            toolchain: "1.90"
+            flags: --no-default-features
+          - features: wasm
+            toolchain: "1.95"
+            flags: --features wasm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv-${{ matrix.toolchain }}-${{ matrix.features }}
+      - run: cargo check --locked --all-targets ${{ matrix.flags }}
+
+  doc:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --no-deps --all-features
+        env:
+          RUSTDOCFLAGS: -Dwarnings
+
+  doc-links:
+    name: Documentation links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s scripts -p 'test_doc_links.py'
+      - run: python3 scripts/check-doc-links.py
+      - name: Report bounded external observations
+        if: always()
+        run: python3 scripts/check-doc-links.py --external --report target/doc-links.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: documentation-links
+          path: target/doc-links.json
+          if-no-files-found: error
+
+  helm:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5.1.0
+        with:
+          version: v3.19.0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install PyYAML==6.0.3
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked
+      - run: ./scripts/check-chart.sh --binary target/debug/mcp-proxy
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: coverage
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.1
+      - name: Prepare required Redis integration runtime
+        run: |
+          docker info
+          docker pull redis:7-alpine
+          docker pull nginx:1.28-alpine
+      - name: Measure all-feature unit and integration coverage
+        run: |
+          mkdir -p target/coverage
+          cargo llvm-cov --locked --all-features --lib --tests --lcov --output-path target/coverage/lcov.info
+          cargo llvm-cov report --html --output-dir target/coverage
+          cargo llvm-cov report > target/coverage/summary.txt
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat target/coverage/summary.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: target/coverage/
+          if-no-files-found: error
