@@ -647,6 +647,7 @@ impl std::fmt::Debug for DiscoveryCatalog {
 
 impl DiscoveryCatalog {
     /// Create an empty catalog. It indexes nothing until a source is set.
+    #[cfg(test)]
     pub(crate) fn new(separator: &str) -> Self {
         Self::new_with(separator, false)
     }
@@ -778,10 +779,10 @@ impl DiscoveryCatalog {
                 }
                 let Some(inner) = weak.upgrade() else { break };
                 let catalog = DiscoveryCatalog { inner };
-                if catalog.refresh().await {
-                    if let Some(notifier) = &notifier {
-                        notifier.on_backend_set_changed(&catalog.tool_ids());
-                    }
+                if catalog.refresh().await
+                    && let Some(notifier) = &notifier
+                {
+                    notifier.on_backend_set_changed(&catalog.tool_ids());
                 }
             }
         });

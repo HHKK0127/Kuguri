@@ -14,6 +14,7 @@ pub struct ListingSet {
 }
 
 impl ListingSet {
+    /// An empty listing.
     pub fn new() -> Self {
         Self::default()
     }
@@ -32,10 +33,12 @@ impl ListingSet {
         self.names = names.iter().cloned().collect();
     }
 
+    /// Number of listed tools.
     pub fn len(&self) -> usize {
         self.names.len()
     }
 
+    /// Whether nothing is listed.
     pub fn is_empty(&self) -> bool {
         self.names.is_empty()
     }
