@@ -100,7 +100,7 @@ fn rejected(output: &std::process::Output, expected: &str) {
 
 #[tokio::test]
 async fn check_and_startup_reject_every_missing_required_reference() {
-    let absent = format!("MCP_PROXY_MISSING_{}", uuid::Uuid::new_v4().simple());
+    let absent = format!("KUGURI_MISSING_{}", uuid::Uuid::new_v4().simple());
     let reference = format!("${{{absent}}}");
     for field in [
         "admin", "token", "scoped", "backend", "env", "header", "oauth",
@@ -120,7 +120,7 @@ async fn check_and_startup_reject_every_missing_required_reference() {
 
 #[tokio::test]
 async fn library_rejects_missing_references_before_starting_a_backend() {
-    let absent = format!("MCP_PROXY_MISSING_{}", uuid::Uuid::new_v4().simple());
+    let absent = format!("KUGURI_MISSING_{}", uuid::Uuid::new_v4().simple());
     let reference = format!("${{{absent}}}");
     let temp = tempfile::tempdir().unwrap();
     let marker = temp.path().join("backend-started");
@@ -156,14 +156,14 @@ async fn library_rejects_missing_references_before_starting_a_backend() {
 
 #[tokio::test]
 async fn cli_rejects_empty_invalid_recursive_and_non_unicode_values() {
-    let config = reference_config("token", "${MCP_PROXY_272_TOKEN}");
+    let config = reference_config("token", "${KUGURI_272_TOKEN}");
     for value in ["", "sentinel\ninvalid", "${sentinel_nested}"] {
         for check in [true, false] {
             rejected(
                 &cli(
                     &config,
                     check,
-                    &[("MCP_PROXY_272_TOKEN", OsStr::new(value))],
+                    &[("KUGURI_272_TOKEN", OsStr::new(value))],
                 )
                 .await,
                 "auth.tokens[0]",
@@ -175,7 +175,7 @@ async fn cli_rejects_empty_invalid_recursive_and_non_unicode_values() {
         use std::os::unix::ffi::OsStringExt;
         let value = OsString::from_vec(vec![b's', 0xff]);
         rejected(
-            &cli(&config, true, &[("MCP_PROXY_272_TOKEN", &value)]).await,
+            &cli(&config, true, &[("KUGURI_272_TOKEN", &value)]).await,
             "not valid Unicode",
         );
     }
@@ -184,12 +184,12 @@ async fn cli_rejects_empty_invalid_recursive_and_non_unicode_values() {
 #[cfg(feature = "oauth")]
 #[tokio::test]
 async fn resolved_token_collisions_and_header_values_are_validated_and_redacted() {
-    let mut config = reference_config("token", "${MCP_PROXY_272_TOKEN}");
+    let mut config = reference_config("token", "${KUGURI_272_TOKEN}");
     let Some(AuthConfig::Bearer { scoped_tokens, .. }) = &mut config.auth else {
         panic!()
     };
     scoped_tokens.push(kuguri::config::BearerTokenConfig {
-        token: "${MCP_PROXY_272_SCOPED}".into(),
+        token: "${KUGURI_272_SCOPED}".into(),
         allow_tools: vec!["api/read".into()],
         deny_tools: vec![],
     });
@@ -199,29 +199,29 @@ async fn resolved_token_collisions_and_header_values_are_validated_and_redacted(
                 &config,
                 check,
                 &[
-                    ("MCP_PROXY_272_TOKEN", OsStr::new("sentinel-collision")),
-                    ("MCP_PROXY_272_SCOPED", OsStr::new("sentinel-collision")),
+                    ("KUGURI_272_TOKEN", OsStr::new("sentinel-collision")),
+                    ("KUGURI_272_SCOPED", OsStr::new("sentinel-collision")),
                 ],
             )
             .await,
             "duplicate bearer token",
         );
-        let config = reference_config("token", "${MCP_PROXY_272_TOKEN}");
+        let config = reference_config("token", "${KUGURI_272_TOKEN}");
         rejected(
             &cli(
                 &config,
                 check,
-                &[("MCP_PROXY_272_TOKEN", OsStr::new("manager"))],
+                &[("KUGURI_272_TOKEN", OsStr::new("manager"))],
             )
             .await,
             "security.admin_token",
         );
-        let config = reference_config("header", "${MCP_PROXY_272_HEADER}");
+        let config = reference_config("header", "${KUGURI_272_HEADER}");
         rejected(
             &cli(
                 &config,
                 check,
-                &[("MCP_PROXY_272_HEADER", OsStr::new("sentinel\ninvalid"))],
+                &[("KUGURI_272_HEADER", OsStr::new("sentinel\ninvalid"))],
             )
             .await,
             "invalid value for header",
@@ -231,11 +231,11 @@ async fn resolved_token_collisions_and_header_values_are_validated_and_redacted(
 
 #[tokio::test]
 async fn check_resolves_valid_references_and_never_prints_their_values() {
-    let config = reference_config("admin", "${MCP_PROXY_272_ADMIN}");
+    let config = reference_config("admin", "${KUGURI_272_ADMIN}");
     let output = cli(
         &config,
         true,
-        &[("MCP_PROXY_272_ADMIN", OsStr::new("sentinel-resolved-admin"))],
+        &[("KUGURI_272_ADMIN", OsStr::new("sentinel-resolved-admin"))],
     )
     .await;
     assert!(
@@ -303,7 +303,7 @@ async fn management_preserves_references_and_invalid_reload_keeps_active_backend
     let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_kuguri"))
         .arg("--config")
         .arg(&path)
-        .env("MCP_PROXY_272_ADMIN", "manager")
+        .env("KUGURI_272_ADMIN", "manager")
         .env("RUST_LOG", "info")
         .kill_on_drop(true)
         .stdout(std::process::Stdio::null())
@@ -333,7 +333,7 @@ async fn management_preserves_references_and_invalid_reload_keeps_active_backend
     .await
     .unwrap();
 
-    let absent = format!("${{MCP_PROXY_MISSING_{}}}", uuid::Uuid::new_v4().simple());
+    let absent = format!("${{KUGURI_MISSING_{}}}", uuid::Uuid::new_v4().simple());
     let mut invalid = ProxyConfig::parse(&original).unwrap();
     invalid.backends[0].name = "replacement".into();
     invalid.backends[0].bearer_token = Some(absent);
@@ -352,12 +352,12 @@ async fn management_preserves_references_and_invalid_reload_keeps_active_backend
         assert_eq!(response.status(), reqwest::StatusCode::BAD_REQUEST);
         let text = response.text().await.unwrap();
         assert!(text.contains("required environment variable is not set"));
-        assert!(!text.contains("MCP_PROXY_MISSING"));
+        assert!(!text.contains("KUGURI_MISSING"));
         assert_eq!(std::fs::read_to_string(&path).unwrap(), original);
     }
 
     // A valid update is checked using resolved values but persists the template.
-    config.security.admin_token = Some("${MCP_PROXY_272_ADMIN}".into());
+    config.security.admin_token = Some("${KUGURI_272_ADMIN}".into());
     let template = toml::to_string(&config).unwrap();
     let response = client
         .put(format!("{base}/admin/config"))

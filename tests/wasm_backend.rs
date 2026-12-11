@@ -231,13 +231,13 @@ async fn wasm_backend_with_a_bad_guest_fails_startup() {
     assert!(error.contains("broken.wasm"), "{error}");
 }
 
-/// Runs only when `MCP_PROXY_WASM_JS_RUNTIME` names a built JS runtime
+/// Runs only when `KUGURI_WASM_JS_RUNTIME` names a built JS runtime
 /// (`wasm/js-runtime`, `npm run build`); the runtime is 12 MB and not
 /// committed.
 #[tokio::test]
 async fn wasm_backend_runs_js_scripts() {
-    let Some(runtime) = std::env::var_os("MCP_PROXY_WASM_JS_RUNTIME") else {
-        eprintln!("skipped: MCP_PROXY_WASM_JS_RUNTIME is not set");
+    let Some(runtime) = std::env::var_os("KUGURI_WASM_JS_RUNTIME") else {
+        eprintln!("skipped: KUGURI_WASM_JS_RUNTIME is not set");
         return;
     };
     let dir = tempfile::tempdir().unwrap();
@@ -277,8 +277,8 @@ async fn wasm_backend_runs_js_scripts() {
 /// GitHub API. Opt-in like `wasm_backend_runs_js_scripts`.
 #[tokio::test]
 async fn github_guest_reads_issues() {
-    let Some(runtime) = std::env::var_os("MCP_PROXY_WASM_JS_RUNTIME") else {
-        eprintln!("skipped: MCP_PROXY_WASM_JS_RUNTIME is not set");
+    let Some(runtime) = std::env::var_os("KUGURI_WASM_JS_RUNTIME") else {
+        eprintln!("skipped: KUGURI_WASM_JS_RUNTIME is not set");
         return;
     };
     let issue = json!({
@@ -385,12 +385,12 @@ GITHUB_API_URL = "{origin}"
 }
 
 /// The example guest in `wasm/guests/docs`, over a directory of its own. Runs
-/// only when `MCP_PROXY_WASM_DOCS_GUEST` names the built guest
+/// only when `KUGURI_WASM_DOCS_GUEST` names the built guest
 /// (`wasm/guests/docs/build.sh`).
 #[tokio::test]
 async fn docs_guest_searches_and_reads_a_directory() {
-    let Some(guest) = std::env::var_os("MCP_PROXY_WASM_DOCS_GUEST") else {
-        eprintln!("skipped: MCP_PROXY_WASM_DOCS_GUEST is not set");
+    let Some(guest) = std::env::var_os("KUGURI_WASM_DOCS_GUEST") else {
+        eprintln!("skipped: KUGURI_WASM_DOCS_GUEST is not set");
         return;
     };
     let dir = tempfile::tempdir().unwrap();

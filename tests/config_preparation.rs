@@ -55,7 +55,7 @@ fn cases() -> Vec<(&'static str, Value)> {
         ),
         (
             "secret resolution",
-            json!({"bearer_token":"${MCP_PROXY_287_MISSING_8647578764758645}"}),
+            json!({"bearer_token":"${KUGURI_287_MISSING_8647578764758645}"}),
         ),
     ]
 }
@@ -282,7 +282,7 @@ async fn management_validation_and_additions_reject_before_mutating_or_connectin
             .await;
         assert_eq!(reply["result"]["isError"], true, "{reply}");
     }
-    let reply=http::client().post(format!("{}/admin/backends/add",app.url)).bearer_auth("manager").json(&json!({"name":"new","url":url,"bearer_token":"${MCP_PROXY_287_MISSING_8647578764758645}"})).send().await.unwrap();
+    let reply=http::client().post(format!("{}/admin/backends/add",app.url)).bearer_auth("manager").json(&json!({"name":"new","url":url,"bearer_token":"${KUGURI_287_MISSING_8647578764758645}"})).send().await.unwrap();
     assert_eq!(reply.status(), reqwest::StatusCode::BAD_REQUEST);
     assert_eq!(
         sentinel.accept().unwrap_err().kind(),
