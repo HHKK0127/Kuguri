@@ -1125,6 +1125,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "kuguri"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "chrono",
+ "clap",
+ "hyper",
+ "hyper-util",
+ "moka",
+ "notify",
+ "notify-debouncer-mini",
+ "regex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "tokio-util",
+ "toml",
+ "tower",
+ "tower-mcp",
+ "tower-mcp-types",
+ "tower-resilience",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "uuid",
+ "yaml_serde",
+]
+
+[[package]]
+name = "kuguri-fuzz"
+version = "0.0.0"
+dependencies = [
+ "futures-util",
+ "kuguri",
+ "libfuzzer-sys",
+ "serde_json",
+ "toml",
+ "tower",
+ "tower-mcp",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1199,52 +1245,6 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
-
-[[package]]
-name = "mcp-proxy"
-version = "0.10.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "chrono",
- "clap",
- "hyper",
- "hyper-util",
- "moka",
- "notify",
- "notify-debouncer-mini",
- "regex",
- "schemars",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "tokio-util",
- "toml",
- "tower",
- "tower-mcp",
- "tower-mcp-types",
- "tower-resilience",
- "tracing",
- "tracing-subscriber",
- "url",
- "uuid",
- "yaml_serde",
-]
-
-[[package]]
-name = "mcp-proxy-fuzz"
-version = "0.0.0"
-dependencies = [
- "futures-util",
- "libfuzzer-sys",
- "mcp-proxy",
- "serde_json",
- "toml",
- "tower",
- "tower-mcp",
-]
 
 [[package]]
 name = "memchr"
