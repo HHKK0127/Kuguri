@@ -131,6 +131,9 @@ securityContext:
 
 # emptyDir volumes mounted writable so a read-only root filesystem keeps scratch
 # space for stdio backends (/tmp) and file-backed state (/var/lib/kuguri).
+# kubelet applies podSecurityContext.fsGroup (65532) to emptyDir, so the non-root
+# user can write there; no initContainer is needed. For volumes that ignore
+# fsGroup (for example NFS), add an initContainer that chowns the mount.
 # Set to [] to mount none.
 writableVolumes:
   - name: tmp
